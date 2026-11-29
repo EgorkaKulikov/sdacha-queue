@@ -1,0 +1,6 @@
+# Линт контракта: npx -y @redocly/cli lint api/openapi.yaml
+extends:
+  - recommended
+rules:
+  # Все ответы с ошибкой обязаны нести машинный code из ErrorCode.
+  no-invalid-media-type-examples: error
