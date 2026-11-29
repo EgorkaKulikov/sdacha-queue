@@ -148,3 +148,10 @@ def seed_demo(store: Store, now: datetime) -> None:
     before = service.Service(store, msk(9, day=yesterday))
     b = before.create_booking("u-te-1", past["slots"][0]["id"], "hw-1", "u-st-4")
     svc.set_attendance("u-as-1", b["id"], "no_show")
+    # Окно «сегодня» 13:00–14:00 у преподавателя с записями, сделанными утром: список на день
+    # (и e2e) показывает начавшиеся слоты с записями — после D-21 их нельзя создать задним числом.
+    today = now.astimezone(MOSCOW).date()
+    tw = svc.create_window("u-te-1", msk(13, day=today), msk(14, day=today), 15, "u-te-1")
+    morning = service.Service(store, msk(9, day=today))
+    for i, (student, assignment) in enumerate((("u-st-4", "hw-2"), ("u-st-3", "lab-1"), ("u-st-2", "hw-2"))):
+        morning.create_booking("u-te-1", tw["slots"][i]["id"], assignment, student)
