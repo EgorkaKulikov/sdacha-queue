@@ -10,7 +10,7 @@ import logging
 import os
 from datetime import date
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -108,14 +108,21 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
     def list_assignments(s: Service = Depends(svc), x_user_id: str | None = UserId):
         return s.list_assignments(x_user_id)
 
+    def server_time(s: Service, response: Response):
+        """Один момент времени на запрос: им вычислены флаги, он же — в заголовке X-Server-Time."""
+        now = s.now()
+        response.headers["X-Server-Time"] = now.isoformat().replace("+00:00", "Z")
+        return now
+
     @app.get("/api/windows", response_model=list[Window])
     def list_windows(
+        response: Response,
         from_: date = Depends(_date_param("from")),
         to: date = Depends(_date_param("to")),
         s: Service = Depends(svc),
         x_user_id: str | None = UserId,
     ):
-        return s.list_windows(x_user_id, from_, to)
+        return s.list_windows(x_user_id, from_, to, server_time(s, response))
 
     @app.post("/api/windows", response_model=Window, status_code=201)
     def create_window(body: WindowCreate, s: Service = Depends(svc), x_user_id: str | None = UserId):
@@ -132,8 +139,8 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
         return s.create_booking(x_user_id, body.slotId, body.assignmentId, body.studentId)
 
     @app.get("/api/bookings/my", response_model=list[Booking])
-    def list_my_bookings(s: Service = Depends(svc), x_user_id: str | None = UserId):
-        return s.list_my_bookings(x_user_id)
+    def list_my_bookings(response: Response, s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.list_my_bookings(x_user_id, server_time(s, response))
 
     @app.post("/api/bookings/{bookingId}/cancel", response_model=Booking)
     def cancel_booking(
@@ -152,9 +159,12 @@ def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: 
 
     @app.get("/api/schedule/day", response_model=DaySchedule)
     def day_schedule(
-        day: date = Depends(_date_param("date")), s: Service = Depends(svc), x_user_id: str | None = UserId
+        response: Response,
+        day: date = Depends(_date_param("date")),
+        s: Service = Depends(svc),
+        x_user_id: str | None = UserId,
     ):
-        return s.day_schedule(x_user_id, day)
+        return s.day_schedule(x_user_id, day, server_time(s, response))
 
     @app.post("/api/students/{userId}/no-shows/reset", response_model=User)
     def reset_no_shows(userId: str, s: Service = Depends(svc), x_user_id: str | None = UserId):

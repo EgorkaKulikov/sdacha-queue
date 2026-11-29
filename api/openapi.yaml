@@ -1,13 +1,15 @@
 openapi: 3.1.0
 info:
   title: Очередь на сдачу API
-  version: 0.1.0
+  version: 0.2.0
   summary: Запись студентов на сдачу заданий курса
   description: |
     Единый контракт для backend и frontend. Правила записи, отмены и явки задаёт
     действующий регламент курса REG-QUEUE-2 (docs/reglament/REG-QUEUE-2.md); ссылки на его
     пункты стоят в описаниях операций. Время — UTC (RFC 3339), сравнение без округления,
-    момент проверки — время сервера.
+    момент проверки — время сервера. Ответы с признаками доступности (`Slot.bookable`,
+    `Booking.cancellable`) несут заголовок `X-Server-Time` — момент, на который признаки
+    вычислены (изменение add-availability-flags).
 
     Учебный вход: текущий пользователь передаётся заголовком `X-User-Id` (без пароля).
     Все ошибки имеют тело `Error` с машинным полем `code`.
@@ -112,6 +114,9 @@ paths:
       responses:
         '200':
           description: Окна, пересекающие период
+          headers:
+            X-Server-Time:
+              $ref: '#/components/headers/ServerTime'
           content:
             application/json:
               schema:
@@ -223,6 +228,8 @@ paths:
                 status: active
                 cancelReason: null
                 attendance: null
+                cancellable: true
+                cancelBlockReason: null
         '401':
           $ref: '#/components/responses/UnknownUser'
         '403':
@@ -260,6 +267,9 @@ paths:
       responses:
         '200':
           description: Записи текущего студента, включая отменённые
+          headers:
+            X-Server-Time:
+              $ref: '#/components/headers/ServerTime'
           content:
             application/json:
               schema:
@@ -373,6 +383,9 @@ paths:
       responses:
         '200':
           description: Слоты дня с записями
+          headers:
+            X-Server-Time:
+              $ref: '#/components/headers/ServerTime'
           content:
             application/json:
               schema:
@@ -409,6 +422,17 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 components:
+  headers:
+    ServerTime:
+      description: |
+        Серверное время (UTC, RFC 3339), на которое вычислены `Slot.bookable` и
+        `Booking.cancellable` (REG-QUEUE-2 §1.2). Клиент показывает его, но не сравнивает
+        с ним сроки сам.
+      required: true
+      schema:
+        type: string
+        format: date-time
+      example: '2026-12-03T12:00:00Z'
   securitySchemes:
     userId:
       type: apiKey
@@ -542,7 +566,7 @@ components:
             $ref: '#/components/schemas/Slot'
     Slot:
       type: object
-      required: [id, startsAt, endsAt, taken, mine]
+      required: [id, startsAt, endsAt, taken, mine, bookable, blockReason]
       properties:
         id:
           type: string
@@ -561,6 +585,21 @@ components:
         bookingId:
           type: [string, 'null']
           description: Только для принимающего этого окна и преподавателя
+        bookable:
+          type: boolean
+          description: |
+            Может ли текущий пользователь записаться на слот в момент `X-Server-Time`.
+            Вычисляется тем же правилом, что и `createBooking` (§2.5, §3.3–3.5). Правило одного
+            задания (§3.2) зависит от выбранного задания и здесь не учитывается. Это подсказка
+            для интерфейса: решение принимает `createBooking`.
+        blockReason:
+          oneOf:
+            - $ref: '#/components/schemas/ErrorCode'
+            - type: 'null'
+          description: |
+            Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`
+            (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4) или
+            `FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.
     BookingCreate:
       type: object
       required: [slotId, assignmentId]
@@ -580,7 +619,7 @@ components:
       enum: [attended, no_show, null]
     Booking:
       type: object
-      required: [id, windowId, slotId, startsAt, studentId, assignmentId, status, cancelReason, attendance]
+      required: [id, windowId, slotId, startsAt, studentId, assignmentId, status, cancelReason, attendance, cancellable, cancelBlockReason]
       properties:
         id:
           type: string
@@ -601,6 +640,19 @@ components:
           type: [string, 'null']
         attendance:
           $ref: '#/components/schemas/Attendance'
+        cancellable:
+          type: boolean
+          description: |
+            Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же
+            правилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница
+            включена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).
+        cancelBlockReason:
+          oneOf:
+            - $ref: '#/components/schemas/ErrorCode'
+            - type: 'null'
+          description: |
+            Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`
+            (§4.2), `BOOKING_NOT_ACTIVE` (§4.1) или `FORBIDDEN`. При `cancellable = true` — `null`.
     CancelRequest:
       type: object
       properties:
