@@ -1,0 +1,49 @@
+name: evals
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/reglament/**", "docs/help/**", "tools/support/**", "evals/**", ".github/workflows/evals.yml"]
+  pull_request:
+    paths: ["docs/reglament/**", "docs/help/**", "tools/support/**", "evals/**", ".github/workflows/evals.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Retrieval-метрики на golden (гейт регрессии)
+        run: uv run --python 3.12 --with pyyaml evals/run_retrieval.py --gate
+
+      - name: Таблица в сводку прогона
+        if: always()
+        run: cat evals/results/retrieval.md | head -20 >> "$GITHUB_STEP_SUMMARY"
+
+  generation:
+    # Генерация ответов — только если в репозитории настроен ключ провайдера (любой OpenAI-совместимый).
+    # Без секрета шаг пропускается: retrieval-гейт от модели не зависит.
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+      MODEL: ${{ vars.SUPPORT_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Пропуск без ключа
+        if: env.OPENAI_API_KEY == ''
+        run: echo "OPENAI_API_KEY не задан — генерация пропущена" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ответы бота на вопросы test
+        if: env.OPENAI_API_KEY != ''
+        run: |
+          for id in G-02 G-06 G-12 G-26; do
+            q=$(grep "id: $id," evals/golden.yaml | sed -E 's/.*q: "([^"]+)".*/\1/')
+            echo "### $id — $q" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/support/ask.py "$q" --llm --model "${MODEL:-gpt-5.4-mini}" >> "$GITHUB_STEP_SUMMARY"
+          done
