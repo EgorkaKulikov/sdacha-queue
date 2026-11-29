@@ -65,3 +65,56 @@ def slot_bounds(starts_at: datetime, ends_at: datetime, slot_minutes: int) -> li
         bounds.append((t, t + step))
         t += step
     return bounds
+
+
+# ---- решения о записи и отмене: одна функция и для POST, и для флагов GET ---------------------
+# Изменение add-availability-flags. createBooking/cancelBooking и признаки bookable/cancellable
+# вызывают одни и те же функции, поэтому флаг в GET и исход POST в тот же момент не расходятся.
+
+
+def booking_block(
+    *,
+    role: str,
+    self_service: bool,
+    no_show_count: int,
+    window_cancelled: bool,
+    slot_taken: bool,
+    slot_starts_at: datetime,
+    now: datetime,
+) -> str | None:
+    """Код, которым будет отклонена запись на слот, или ``None``, если запись возможна.
+
+    Порядок проверок совпадает с порядком ошибок ``createBooking``: роль, неявки (§3.5, только
+    самостоятельная запись), отменённое окно (§2.5), занятый слот (§3.3), порог 2 часа (§3.4, только
+    самостоятельная запись). Правило одного задания (§3.2) зависит от выбранного задания и
+    проверяется отдельно — см. ``blocks_new_booking_for_assignment``.
+    """
+    if role not in ("student", "teacher"):
+        return "FORBIDDEN"
+    if self_service and no_show_limit_reached(no_show_count):
+        return "NO_SHOW_LIMIT"
+    if window_cancelled:
+        return "WINDOW_CANCELLED"
+    if slot_taken:
+        return "SLOT_TAKEN"
+    if self_service and not lead_time_ok(slot_starts_at, now):
+        return "TOO_LATE"
+    return None
+
+
+def cancel_block(
+    *, is_owner: bool, is_staff: bool, active: bool, slot_starts_at: datetime, now: datetime
+) -> str | None:
+    """Код, которым будет отклонена отмена записи, или ``None``.
+
+    Чужую запись отменяют только принимающий окна и преподаватель (§4.3); отменённую — нельзя;
+    студент-владелец — не позже чем за 2 часа (§4.1–4.2). Причина отмены (§4.3) зависит от тела
+    запроса и проверяется в сценарии отмены, а не здесь.
+    """
+    if not (is_owner or is_staff):
+        return "FORBIDDEN"
+    if not active:
+        return "BOOKING_NOT_ACTIVE"
+    if not is_staff and not lead_time_ok(slot_starts_at, now):
+        return "TOO_LATE"
+    return None
