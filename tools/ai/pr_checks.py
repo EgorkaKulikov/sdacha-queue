@@ -75,7 +75,7 @@ def main() -> int:
     lines += [f"- ❌ {e}" for e in errors] + [f"- ⚠️ {w}" for w in warnings] + [f"- ✅ {o}" for o in ok]
     if not (errors or warnings or ok):
         lines.append("- ✅ Контракт и сгенерированный код не затронуты.")
-    if breaking:
+    if breaking and contract:
         lines += ["", "<details><summary>oasdiff breaking</summary>", "", "```", breaking[:6000], "```", "</details>"]
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
