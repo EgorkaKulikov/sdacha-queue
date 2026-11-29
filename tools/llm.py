@@ -73,7 +73,11 @@ def chat(
     base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set")
+        # local OpenAI-compatible servers (mlx_lm.server, ollama, LM Studio) ignore the key
+        if "127.0.0.1" in base_url or "localhost" in base_url:
+            api_key = "local"
+        else:
+            raise RuntimeError("OPENAI_API_KEY is not set")
 
     body: dict = {"model": model, "messages": messages}
     if reasoning_effort:
@@ -100,7 +104,8 @@ def chat(
     usage = data.get("usage") or {}
     pin, pout = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
     reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
-    price = _price(model)
+    local = "127.0.0.1" in base_url or "localhost" in base_url
+    price = (0.0, 0.0) if local else _price(model)
     cost = round(pin / 1e6 * price[0] + pout / 1e6 * price[1], 5) if price else None
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -116,6 +121,7 @@ def chat(
         "step": step,
         "label": label,
         "model": model,
+        "base_url": base_url,
         "reasoning_effort": reasoning_effort,
         "prompt_tokens": pin,
         "completion_tokens": pout,
