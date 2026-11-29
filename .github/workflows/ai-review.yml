@@ -1,0 +1,114 @@
+name: ai-review
+
+# Сначала детерминированные проверки (без модели), потом AI-черновик ревью.
+# AI-шаг не блокирует слияние: он пишет один комментарий, решение принимает человек.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true   # новый push отменяет ревью устаревшей ревизии
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    outputs:
+      failed: ${{ steps.pr.outcome == 'failure' || steps.refs.outcome == 'failure' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Трассировка регламент → спеки → контракт
+        id: refs
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          { echo '### check_refs'; echo '```'; python3 tools/check_refs.py 2>&1; echo '```'; } | tee refs.md
+
+      - name: Ломающие изменения контракта (oasdiff)
+        run: |
+          git show "origin/${{ github.base_ref }}:api/openapi.yaml" > base-openapi.yaml
+          docker pull -q tufin/oasdiff >/dev/null
+          docker run --rm -v "$PWD:/w" -w /w tufin/oasdiff breaking base-openapi.yaml api/openapi.yaml \
+            --fail-on ERR > breaking.txt 2>&1 || true
+          cat breaking.txt
+
+      - name: Порядок «спецификация → контракт → код», версия контракта, сгенерированное
+        id: pr
+        continue-on-error: true
+        run: |
+          python3 tools/ai/pr_checks.py --base "origin/${{ github.base_ref }}" --head HEAD \
+            --breaking breaking.txt --out pr_checks.md
+
+      - name: Отчёт в summary
+        if: always()
+        run: cat pr_checks.md refs.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deterministic-checks
+          path: |
+            pr_checks.md
+            refs.md
+            breaking.txt
+
+      - name: Красные детерминированные проверки роняют job
+        if: steps.pr.outcome == 'failure' || steps.refs.outcome == 'failure'
+        run: |
+          echo "::error::Детерминированные проверки PR не прошли — см. summary"
+          exit 1
+
+  ai-review:
+    needs: checks
+    if: always() && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: deterministic-checks
+
+      - name: Контекст — только то, что нужно ревью
+        run: |
+          cat pr_checks.md refs.md > checks.md
+          python3 tools/ai/context.py review --base "origin/${{ github.base_ref }}" --head HEAD \
+            --checks checks.md > context.md
+          wc -c context.md
+
+      - name: AI-шаг (любой OpenAI-совместимый провайдер из секретов)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 tools/ai/llm_step.py --task review --context context.md \
+            --out review.md --artifacts .ai/review
+          cat review.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-review-call
+          path: |
+            context.md
+            review.md
+            .ai/review/
+
+      - name: Один комментарий в PR (обновляется, а не плодится)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat checks.md; echo; cat review.md; echo; \
+            echo "<sub>Ревизия ${{ github.event.pull_request.head.sha }}. Вход и ответ модели — в артефакте ai-review-call.</sub>"; } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md \
+            --edit-last --create-if-none

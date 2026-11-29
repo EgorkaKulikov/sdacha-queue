@@ -1,0 +1,47 @@
+name: Новая возможность
+description: Изменение поведения продукта. Без критериев приёмки задача не берётся в работу.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Задача должна быть проверяемой: агент и ревьюер работают по критериям приёмки, а не по пожеланию.
+        Норма продукта — действующий регламент `docs/reglament/` (сейчас REG-QUEUE-2).
+  - type: textarea
+    id: story
+    attributes:
+      label: Пользовательская история
+      description: Кто, что хочет сделать, зачем.
+      placeholder: Как студент, я хочу …, чтобы …
+    validations:
+      required: true
+  - type: textarea
+    id: reglament
+    attributes:
+      label: Основание в регламенте
+      description: Пункты §N.M, на которые опирается поведение. Если правила нет — напишите «требует изменения регламента» и предложите формулировку пункта.
+      placeholder: "§3.2, §4.1  — или —  требует изменения регламента: «3.6. …»"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии приёмки
+      description: Сценарии «Дано / Когда / Тогда», включая границу («ровно») и отказ.
+      placeholder: |
+        Дано: …
+        Когда: …
+        Тогда: …
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Ожидаемое в контракте
+      description: Какие операции, поля и коды ошибок появятся или изменятся. Это не решение, а то, по чему будут проверять.
+  - type: textarea
+    id: out
+    attributes:
+      label: Вне задачи
+      description: Что точно не делаем в этой задаче.

@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "findings"],
+  "properties": {
+    "summary": {"type": "string", "minLength": 5, "maxLength": 400},
+    "findings": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "problem", "evidence", "basis"],
+        "properties": {
+          "file": {"type": "string", "minLength": 1},
+          "problem": {"type": "string", "minLength": 10, "maxLength": 400},
+          "evidence": {"type": "string", "maxLength": 300},
+          "basis": {"type": "string", "minLength": 2, "maxLength": 120}
+        }
+      }
+    }
+  }
+}

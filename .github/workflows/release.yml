@@ -1,0 +1,66 @@
+name: release
+
+# Тег v* → детерминированный changelog + AI-черновик заметок → DRAFT GitHub Release.
+# Публикует релиз человек (кнопка Publish), прочитав и поправив черновик.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Предыдущий тег
+        id: prev
+        run: |
+          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          echo "tag=$prev" >> "$GITHUB_OUTPUT"
+          echo "Предыдущий тег: ${prev:-нет}"
+
+      - name: Детерминированный changelog
+        run: |
+          python3 tools/ai/changelog.py --tag "$GITHUB_REF_NAME" \
+            ${{ steps.prev.outputs.tag && format('--prev {0}', steps.prev.outputs.tag) || '' }} \
+            --out changelog.md
+
+      - name: AI-черновик заметок
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 tools/ai/context.py release --tag "$GITHUB_REF_NAME" \
+            ${{ steps.prev.outputs.tag && format('--prev-tag {0}', steps.prev.outputs.tag) || '' }} \
+            --changelog changelog.md > context.md
+          python3 tools/ai/llm_step.py --task release-notes --context context.md \
+            --out notes_ai.md --artifacts .ai/release
+
+      - name: Draft release (не опубликован)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat notes_ai.md; echo; echo '<details><summary>Changelog по коммитам</summary>'; echo;
+            cat changelog.md; echo '</details>'; } > body.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --draft --notes-file body.md
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes-file body.md
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-notes-call
+          path: |
+            changelog.md
+            context.md
+            notes_ai.md
+            .ai/
