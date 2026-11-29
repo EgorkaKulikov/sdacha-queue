@@ -1,0 +1,69 @@
+name: issue-triage
+
+# Новая или изменённая issue: метки и проверка обязательных разделов делает скрипт,
+# модель только предлагает уточняющие вопросы. Берёт задачу в работу человек.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Issue в файл
+        env:
+          ISSUE: ${{ toJSON(github.event.issue) }}
+        run: printf '%s' "$ISSUE" > issue.json
+
+      - name: Детерминированный триаж
+        run: python3 tools/ai/triage_check.py issue.json --out triage.json
+
+      - name: Метки
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for l in $(python3 -c "import json;print(' '.join(json.load(open('triage.json'))['add_labels']))"); do
+            gh label create "$l" --force --color ededed >/dev/null 2>&1 || true
+            gh issue edit "${{ github.event.issue.number }}" --add-label "$l"
+          done
+
+      - name: AI-черновик уточняющих вопросов
+        if: github.event.action == 'opened'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 -c "import json;i=json.load(open('issue.json'));open('issue.md','w').write('# '+i['title']+'\n\n'+(i.get('body') or ''))"
+          python3 tools/ai/context.py triage --issue issue.md > context.md
+          python3 tools/ai/llm_step.py --task triage --context context.md \
+            --out questions.md --artifacts .ai/triage
+
+      - name: Комментарий
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' > comment.md
+          import json, pathlib
+          t = json.load(open("triage.json"))
+          print("### Триаж")
+          print()
+          print("Метки: " + (", ".join(f"`{x}`" for x in t["add_labels"]) or "—"))
+          for n in t["notes"]:
+              print(f"- ❌ {n}")
+          if not t["notes"]:
+              print("- ✅ Обязательные разделы на месте.")
+          q = pathlib.Path("questions.md")
+          if q.exists():
+              print()
+              print(q.read_text())
+          PY
+          gh issue comment "${{ github.event.issue.number }}" --body-file comment.md \
+            --edit-last --create-if-none

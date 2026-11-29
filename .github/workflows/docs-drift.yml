@@ -1,0 +1,55 @@
+name: docs-drift
+
+# Документация против контракта и регламента.
+# Детерминированная часть роняет job; AI-часть только дописывает смысловые расхождения в summary.
+on:
+  pull_request:
+    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
+  push:
+    branches: [main]
+    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md"]
+  schedule:
+    - cron: "0 6 * * 1"   # раз в неделю: документация устаревает и без PR
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Детерминированная часть (пути, коды, §, пороги, ссылки)
+        id: det
+        continue-on-error: true
+        run: python3 tools/ai/docs_check.py --out docs_check.md
+
+      - name: AI-часть — смысловые расхождения
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 tools/ai/context.py docs-drift --checks docs_check.md > context.md
+          python3 tools/ai/llm_step.py --task docs-drift --context context.md \
+            --out docs_ai.md --artifacts .ai/docs-drift
+
+      - name: Summary
+        if: always()
+        run: cat docs_check.md docs_ai.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docs-drift
+          path: |
+            docs_check.md
+            docs_ai.md
+            context.md
+            .ai/
+
+      - name: Красная детерминированная часть роняет job
+        if: steps.det.outcome == 'failure'
+        run: exit 1

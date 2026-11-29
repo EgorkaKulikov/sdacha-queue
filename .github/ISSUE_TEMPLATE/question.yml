@@ -1,0 +1,14 @@
+name: Вопрос
+description: Вопрос о правилах записи или о работе сервиса.
+title: "[question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: Ответ даётся по действующему регламенту. Если в регламенте ответа нет, так и будет сказано — без догадок.
+  - type: textarea
+    id: question
+    attributes:
+      label: Вопрос
+    validations:
+      required: true
