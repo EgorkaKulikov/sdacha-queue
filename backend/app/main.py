@@ -1,0 +1,187 @@
+"""HTTP-слой: 12 операций контракта api/openapi.yaml.
+
+Модели запросов и ответов — сгенерированные из контракта (app/generated/models.py).
+Правила — в app/rules.py, сценарии — в app/service.py.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from datetime import date
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
+
+from app.clock import Clock, clock_from_env
+from app.db import Store, seed_demo
+from app.errors import ApiError
+from app.generated.models import (
+    Assignment,
+    AttendanceUpdate,
+    Booking,
+    BookingCreate,
+    CancelRequest,
+    DaySchedule,
+    User,
+    Window,
+    WindowCreate,
+)
+from app.service import Service
+
+log = logging.getLogger("sdacha")
+
+
+def create_app(store: Store | None = None, clock: Clock | None = None, *, demo: bool = False) -> FastAPI:
+    clock = clock or clock_from_env()
+    store = store or Store(os.environ.get("SDACHA_DB", "sdacha.db"))
+    if demo and store.is_empty():
+        seed_demo(store, clock.now())
+    service = Service(store, clock)
+
+    app = FastAPI(
+        title="Очередь на сдачу", version="0.1.0", docs_url="/api/docs", openapi_url="/api/fastapi.json"
+    )
+    app.state.service = service
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=os.environ.get("SDACHA_CORS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.exception_handler(ApiError)
+    async def api_error(_: Request, e: ApiError) -> JSONResponse:
+        return JSONResponse({"code": e.code, "message": e.message}, status_code=e.status)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
+        """Тело любой ошибки — схема Error контракта. Нечитаемое тело — 422 VALIDATION_ERROR (не 400:
+        такого статуса в контракте нет). Для 405 заголовок Allow перечисляет все методы пути."""
+        if e.status_code == 400:
+            return JSONResponse(
+                {"code": "VALIDATION_ERROR", "message": "Тело запроса не разобрано как JSON."},
+                status_code=422,
+            )
+        if e.status_code == 404:
+            return JSONResponse({"code": "NOT_FOUND", "message": "Нет такого адреса API."}, status_code=404)
+        headers = dict(e.headers or {})
+        if e.status_code == 405:
+            methods: set[str] = set()
+            for route in request.app.router.routes:
+                match, _ = route.matches({**request.scope, "method": "GET"})
+                if match != Match.NONE and isinstance(route, APIRoute):
+                    methods |= route.methods
+            headers["Allow"] = ", ".join(sorted(methods))
+        return JSONResponse(
+            {"code": "VALIDATION_ERROR", "message": str(e.detail)}, status_code=e.status_code, headers=headers
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, e: RequestValidationError) -> JSONResponse:
+        first = e.errors()[0] if e.errors() else {}
+        where = ".".join(str(p) for p in first.get("loc", ()))
+        return JSONResponse(
+            {"code": "VALIDATION_ERROR", "message": f"Некорректное поле {where}: {first.get('msg', '')}"},
+            status_code=422,
+        )
+
+    def svc() -> Service:
+        return app.state.service
+
+    UserId = Header(default=None, alias="X-User-Id")
+
+    @app.get("/api/me", response_model=User)
+    def get_me(s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.me(x_user_id)
+
+    @app.get("/api/users", response_model=list[User])
+    def list_users(s: Service = Depends(svc)):
+        return s.list_users()
+
+    @app.get("/api/assignments", response_model=list[Assignment])
+    def list_assignments(s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.list_assignments(x_user_id)
+
+    @app.get("/api/windows", response_model=list[Window])
+    def list_windows(
+        from_: date = Depends(_date_param("from")),
+        to: date = Depends(_date_param("to")),
+        s: Service = Depends(svc),
+        x_user_id: str | None = UserId,
+    ):
+        return s.list_windows(x_user_id, from_, to)
+
+    @app.post("/api/windows", response_model=Window, status_code=201)
+    def create_window(body: WindowCreate, s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.create_window(x_user_id, body.startsAt, body.endsAt, body.slotMinutes, body.hostId)
+
+    @app.post("/api/windows/{windowId}/cancel", response_model=Window)
+    def cancel_window(
+        windowId: str, body: CancelRequest, s: Service = Depends(svc), x_user_id: str | None = UserId
+    ):
+        return s.cancel_window(x_user_id, windowId)
+
+    @app.post("/api/bookings", response_model=Booking, status_code=201)
+    def create_booking(body: BookingCreate, s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.create_booking(x_user_id, body.slotId, body.assignmentId, body.studentId)
+
+    @app.get("/api/bookings/my", response_model=list[Booking])
+    def list_my_bookings(s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.list_my_bookings(x_user_id)
+
+    @app.post("/api/bookings/{bookingId}/cancel", response_model=Booking)
+    def cancel_booking(
+        bookingId: str,
+        body: CancelRequest | None = None,
+        s: Service = Depends(svc),
+        x_user_id: str | None = UserId,
+    ):
+        return s.cancel_booking(x_user_id, bookingId, body.reason if body else None)
+
+    @app.put("/api/bookings/{bookingId}/attendance", response_model=Booking)
+    def set_attendance(
+        bookingId: str, body: AttendanceUpdate, s: Service = Depends(svc), x_user_id: str | None = UserId
+    ):
+        return s.set_attendance(x_user_id, bookingId, body.attendance)
+
+    @app.get("/api/schedule/day", response_model=DaySchedule)
+    def day_schedule(
+        day: date = Depends(_date_param("date")), s: Service = Depends(svc), x_user_id: str | None = UserId
+    ):
+        return s.day_schedule(x_user_id, day)
+
+    @app.post("/api/students/{userId}/no-shows/reset", response_model=User)
+    def reset_no_shows(userId: str, s: Service = Depends(svc), x_user_id: str | None = UserId):
+        return s.reset_no_shows(x_user_id, userId)
+
+    return app
+
+
+def _date_param(name: str):
+    """Дата строго в формате YYYY-MM-DD (format: date в контракте).
+
+    Pydantic в мягком режиме принимает ``date=0`` как 1970-01-01 (Unix-время) — это поймал schemathesis,
+    см. case-log/04-backend.md. Поэтому разбираем строку сами.
+    """
+    from fastapi import Query
+
+    def dep(value: str = Query(alias=name)) -> date:
+        try:
+            if len(value) != 10:
+                raise ValueError
+            return date.fromisoformat(value)
+        except ValueError as e:
+            raise ApiError(422, "VALIDATION_ERROR", f"Параметр {name}: ожидается дата ГГГГ-ММ-ДД.") from e
+
+    return dep
+
+
+def app_factory() -> FastAPI:
+    """Точка запуска: ``uv run uvicorn app.main:app_factory --factory``."""
+    return create_app(demo=os.environ.get("SDACHA_DEMO", "1") == "1")

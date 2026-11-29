@@ -1,0 +1,49 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "api/**", "openspec/**", "docs/reglament/**", "tools/check_refs.py", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "api/**", "openspec/**", "docs/reglament/**", "tools/check_refs.py", ".github/workflows/backend.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Зависимости (по uv.lock)
+        run: uv sync --locked
+
+      - name: Трассировка регламент → спеки → контракт
+        working-directory: .
+        run: python3 tools/check_refs.py
+
+      - name: Модели из контракта перегенерированы и закоммичены
+        run: |
+          sh scripts/gen.sh
+          git diff --exit-code -- app/generated || {
+            echo "::error::app/generated расходится с api/openapi.yaml — запустите backend/scripts/gen.sh и закоммитьте результат";
+            exit 1;
+          }
+
+      - name: ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: pytest (сценарии OpenSpec, границы, гонка, контракт schemathesis)
+        run: uv run pytest -q -p no:cacheprovider
