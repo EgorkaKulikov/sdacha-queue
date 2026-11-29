@@ -57,7 +57,7 @@ jobs:
           print()
           print("Метки: " + (", ".join(f"`{x}`" for x in t["add_labels"]) or "—"))
           for n in t["notes"]:
-              print(f"- ❌ {n}")
+              print(("- ℹ️ " if n.startswith("Предлагаемые") else "- ❌ ") + n)
           if not t["notes"]:
               print("- ✅ Обязательные разделы на месте.")
           q = pathlib.Path("questions.md")
