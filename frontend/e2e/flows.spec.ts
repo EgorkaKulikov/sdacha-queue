@@ -85,17 +85,12 @@ test("студент: запись, отказ «уже записан на за
 });
 
 test("преподаватель: отметка неявки в списке на день", async ({ page, request }) => {
-  // Окно «сегодня» 13:00–14:00 МСК, принимает сам преподаватель; записывает студентов он же
-  // (запись через преподавателя — без порога 2 часа, §3.4).
-  const w = await asTeacher(request, "/api/windows", {
-    startsAt: "2026-12-03T10:00:00Z",
-    endsAt: "2026-12-03T11:00:00Z",
-    slotMinutes: 15,
-    hostId: "u-te-1",
-  });
-  await asTeacher(request, "/api/bookings", { slotId: `${w.id}-1300`, assignmentId: "hw-1", studentId: "u-st-1" });
-  await asTeacher(request, "/api/bookings", { slotId: `${w.id}-1315`, assignmentId: "lab-1", studentId: "u-st-3" });
-  await asTeacher(request, "/api/bookings", { slotId: `${w.id}-1330`, assignmentId: "hw-2", studentId: "u-st-2" });
+  // Окно «сегодня» 13:00–14:00 МСК с тремя записями — из демо-данных backend (app/db.py seed_demo):
+  // записи сделаны утром. Задним числом на начавшийся слот не записывает никто (D-21).
+  const r = await request.get(`${API}/api/windows?from=2026-12-03&to=2026-12-03`, { headers: { "X-User-Id": "u-te-1" } });
+  expect(r.ok()).toBeTruthy();
+  const w = (await r.json()).find((x: { hostId: string; startsAt: string }) => x.hostId === "u-te-1" && x.startsAt === "2026-12-03T10:00:00Z");
+  expect(w, "демо-окно на сегодня 13:00 МСК").toBeTruthy();
 
   await login(page, "Егор Куликов");
   await expect(page.getByRole("heading", { name: "Список на день" })).toBeVisible();

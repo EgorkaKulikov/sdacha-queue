@@ -70,6 +70,24 @@ class Api:
     def no_shows(self, user: str) -> int:
         return self.call("GET", "/api/me", user).json()["noShowCount"]
 
+    def past_no_shows(self, student: str, assignments: list[str], host: str = ASSIST) -> None:
+        """Неявки в прошлом окне 02.12 — честным путём: записать до начала слота, отметить после.
+
+        На начавшийся слот не записывает никто, даже преподаватель (D-21), поэтому часы
+        переводятся назад на время записи и возвращаются в T0.
+        """
+        past = self.window("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z", host=host)
+        self.at("2026-12-02T08:00:00Z")
+        ids = []
+        for i, assignment in enumerate(assignments):
+            r = self.book(TEACHER, past["slots"][i]["id"], assignment, student=student)
+            assert r.status_code == 201, r.text
+            ids.append(r.json()["id"])
+        self.at("2026-12-02T10:00:00Z")
+        for bid in ids:
+            assert self.attend(host, bid, "no_show").status_code == 200
+        self.at(T0.isoformat())
+
 
 @pytest.fixture
 def store(tmp_path) -> Store:

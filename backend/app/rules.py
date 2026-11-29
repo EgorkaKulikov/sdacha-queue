@@ -85,9 +85,9 @@ def booking_block(
     """Код, которым будет отклонена запись на слот, или ``None``, если запись возможна.
 
     Порядок проверок совпадает с порядком ошибок ``createBooking``: роль, неявки (§3.5, только
-    самостоятельная запись), отменённое окно (§2.5), занятый слот (§3.3), порог 2 часа (§3.4, только
-    самостоятельная запись). Правило одного задания (§3.2) зависит от выбранного задания и
-    проверяется отдельно — см. ``blocks_new_booking_for_assignment``.
+    самостоятельная запись), отменённое окно (§2.5), занятый слот (§3.3), слот уже начался (D-21,
+    для всех), порог 2 часа (§3.4, только самостоятельная запись). Правило одного задания (§3.2)
+    зависит от выбранного задания и проверяется отдельно — см. ``blocks_new_booking_for_assignment``.
     """
     if role not in ("student", "teacher"):
         return "FORBIDDEN"
@@ -97,17 +97,26 @@ def booking_block(
         return "WINDOW_CANCELLED"
     if slot_taken:
         return "SLOT_TAKEN"
+    if slot_started(slot_starts_at, now):  # D-21: на начавшийся слот не записывает никто
+        return "TOO_LATE"
     if self_service and not lead_time_ok(slot_starts_at, now):
         return "TOO_LATE"
     return None
 
 
 def cancel_block(
-    *, is_owner: bool, is_staff: bool, active: bool, slot_starts_at: datetime, now: datetime
+    *,
+    is_owner: bool,
+    is_staff: bool,
+    active: bool,
+    attendance_set: bool,
+    slot_starts_at: datetime,
+    now: datetime,
 ) -> str | None:
     """Код, которым будет отклонена отмена записи, или ``None``.
 
     Чужую запись отменяют только принимающий окна и преподаватель (§4.3); отменённую — нельзя;
+    запись с отмеченной явкой — никто (§5.2, D-20: иначе отмена обнуляла бы неявку по §5.3);
     студент-владелец — не позже чем за 2 часа (§4.1–4.2). Причина отмены (§4.3) зависит от тела
     запроса и проверяется в сценарии отмены, а не здесь.
     """
@@ -115,6 +124,8 @@ def cancel_block(
         return "FORBIDDEN"
     if not active:
         return "BOOKING_NOT_ACTIVE"
+    if attendance_set:
+        return "ATTENDANCE_ALREADY_SET"
     if not is_staff and not lead_time_ok(slot_starts_at, now):
         return "TOO_LATE"
     return None

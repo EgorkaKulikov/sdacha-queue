@@ -61,10 +61,7 @@ def test_windows__availability__taken_slot(api):
 
 
 def test_windows__availability__two_no_shows(api):
-    past = api.window("2026-12-02T09:00:00Z", "2026-12-02T09:30:00Z", host=ASSIST)
-    for i, assignment in enumerate(("hw-1", "hw-2")):
-        b = api.book(TEACHER, past["slots"][i]["id"], assignment, student=ANNA).json()
-        assert api.attend(ASSIST, b["id"], "no_show").status_code == 200
+    api.past_no_shows(ANNA, ["hw-1", "hw-2"])
     w = api.window(*THU)
     for sid in (api.slot_at(w, SLOT), w["slots"][1]["id"]):
         s, _ = _slot(api, ANNA, sid)
@@ -123,7 +120,8 @@ def test_booking__cancellable__cancelled_booking(api):
 # ---- согласованность: флаг GET = исход POST в тот же момент -------------------------------
 
 
-@pytest.mark.parametrize("lead", [7201, 7200, 7199, 3600, 0, -60])
+# lead = 60 / 0 / -60 у преподавателя: запись в последнюю минуту — да, на начавшийся слот — нет (D-21).
+@pytest.mark.parametrize("lead", [7201, 7200, 7199, 3600, 60, 0, -60])
 @pytest.mark.parametrize("user", [ANNA, TEACHER])
 def test_consistency__bookable_matches_create_booking(api, lead, user):
     w = api.window(*THU)

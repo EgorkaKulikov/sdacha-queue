@@ -230,7 +230,15 @@ export function errorView(code: ErrorCode, ctx: ErrorContext): BannerView {
     case "SLOT_NOT_STARTED":
       return { kind: "info", title: "Слот ещё не начался", body: `Явку можно отметить после ${t}.`, then: "none", reference };
     case "ATTENDANCE_ALREADY_SET":
-      return { kind: "info", title: "Отметка уже поставлена", body: "Исправить её может преподаватель.", then: "reload", reference };
+      return ctx.place === "cancel"
+        ? {
+            kind: "info",
+            title: "Явка уже отмечена — запись не отменяется",
+            body: "Исправить отметку может преподаватель в списке на день.",
+            then: "reload",
+            reference,
+          }
+        : { kind: "info", title: "Отметка уже поставлена", body: "Исправить её может преподаватель.", then: "reload", reference };
     case "REASON_REQUIRED":
       return { kind: "error", title: "Нужна причина", body: "Укажите причину — её увидит студент.", then: "none", reference };
     case "WINDOW_NOT_DIVISIBLE":

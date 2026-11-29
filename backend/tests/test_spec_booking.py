@@ -65,10 +65,7 @@ def test_booking__lead_time__one_second_late(api):
 
 
 def _two_no_shows(api, student=ANNA):
-    past = api.window("2026-12-02T09:00:00Z", "2026-12-02T09:30:00Z", host=ASSIST)
-    for i, assignment in enumerate(("hw-1", "hw-2")):
-        b = api.book(TEACHER, past["slots"][i]["id"], assignment, student=student).json()
-        assert api.attend(ASSIST, b["id"], "no_show").status_code == 200
+    api.past_no_shows(student, ["hw-1", "hw-2"])
     assert api.no_shows(student) == 2
 
 

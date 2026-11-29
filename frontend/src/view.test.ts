@@ -149,6 +149,12 @@ describe("state-map §4 ошибки → Banner", () => {
   it("409 SLOT_TAKEN → слот помечается lost и окно перечитывается", () => {
     expect(errorView("SLOT_TAKEN", { place: "booking", slotStartsAt: "2026-12-03T12:30:00Z" })).toMatchObject({ then: "mark-lost", title: "Слот 15:30 только что заняли" });
   });
+  it("409 ATTENDANCE_ALREADY_SET при отмене — запись с отметкой явки не отменяется (§5.2, D-20)", () => {
+    const v = errorView("ATTENDANCE_ALREADY_SET", { place: "cancel" });
+    expect(v.title).toBe("Явка уже отмечена — запись не отменяется");
+    expect(v.reference).toBe("ATTENDANCE_ALREADY_SET · регламент §5.2");
+  });
+
   it("409 TOO_LATE при записи и при отмене — разные тексты и пункты (§3.4 / §4.2)", () => {
     expect(errorView("TOO_LATE", { place: "booking" }).reference).toBe("TOO_LATE · регламент §3.4");
     const c = errorView("TOO_LATE", { place: "cancel", host: "Мария Орлова" });
