@@ -32,7 +32,7 @@ TASKS = {
     "release-notes": ("prompts/release_notes.md", "schemas/release_notes.json", "render_release"),
     "triage": ("prompts/triage.md", "schemas/triage.json", "render_triage"),
 }
-MAX_CONTEXT_CHARS = int(os.environ.get("AI_MAX_CONTEXT_CHARS", "60000"))
+MAX_CONTEXT_CHARS = int(os.environ.get("AI_MAX_CONTEXT_CHARS", "120000"))
 MARKER = {
     "review": "<!-- ai-step:review -->",
     "docs-drift": "<!-- ai-step:docs-drift -->",
@@ -170,7 +170,12 @@ def drop_unsupported(d, task):
     if task not in ("review", "docs-drift"):
         return d, 0
     kept = [f for f in d["findings"] if f.get("evidence", "").strip()]
-    return {**d, "findings": kept}, len(d["findings"]) - len(kept)
+    dropped = len(d["findings"]) - len(kept)
+    d = {**d, "findings": kept}
+    if dropped and not kept and d.get("verdict") == "changes_requested":
+        # вердикт держался только на неподтверждённых пунктах — решает человек
+        d["verdict"] = "needs_human"
+    return d, dropped
 
 
 # ---------------------------------------------------------------- main
@@ -223,9 +228,16 @@ def main():
         status.update({k: res.get(k) for k in ("status", "seconds", "usage")})
         (art / "response.raw.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         if not res["ok"]:
+            reason = res["error"]
+            try:  # OpenAI-совместимая ошибка: {"error": {"message", "code"}}
+                err = json.loads(reason)["error"]
+                reason = f"{err.get('code') or err.get('type')}: {err.get('message')}"
+            except Exception:
+                reason = " ".join(reason.split())
+            status["error"] = reason[:300]
             finish("provider_error", f"{MARKER[args.task]}\n_AI-шаг `{args.task}` не выполнен: провайдер ответил "
-                   f"`{res['status']}`. Причина: `{res['error'][:300]}`. Детерминированные проверки выше "
-                   "выполнены; слияние ими не блокируется._\n")
+                   f"`{res['status']}` — {reason[:300]}. Детерминированные проверки выполнены; "
+                   "AI-шаг слияние не блокирует._\n")
         raw_text = res["text"]
         status["model"] = model = res["model"]
 

@@ -50,8 +50,8 @@ def main() -> int:
         rel = doc.relative_to(ROOT)
         checked.append(str(rel))
         text = doc.read_text(encoding="utf-8")
-        for p in set(re.findall(r"(/api/[A-Za-z0-9_{}/.-]+)", text)):
-            p = p.rstrip(".")
+        # путь API — только если перед ним не имя каталога (`../api/openapi.yaml` — это файл, а не маршрут)
+        for p in set(re.findall(r"(?<![\w.])(/api/[A-Za-z0-9_{}/-]+)", text)):
             if not any(r.match(p) for r in path_res):
                 errors.append(f"`{rel}`: путь `{p}` отсутствует в контракте")
         for c in set(re.findall(r"`([A-Z][A-Z_]{3,})`", text)):
