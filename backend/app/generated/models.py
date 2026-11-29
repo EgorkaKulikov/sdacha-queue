@@ -36,19 +36,6 @@ class WindowCreate(BaseModel):
     hostId: str = Field(..., description="Преподаватель или ассистент (§2.3)")
 
 
-class Slot(BaseModel):
-    id: str
-    startsAt: AwareDatetime
-    endsAt: AwareDatetime
-    taken: bool = Field(..., description="На слоте есть активная запись")
-    mine: bool = Field(
-        ..., description="Активная запись принадлежит текущему пользователю"
-    )
-    bookingId: str | None = Field(
-        None, description="Только для принимающего этого окна и преподавателя"
-    )
-
-
 class BookingCreate(BaseModel):
     slotId: str
     assignmentId: str
@@ -65,40 +52,12 @@ class Attendance(RootModel[Literal["attended", "no_show"] | None]):
     root: Literal["attended", "no_show"] | None
 
 
-class Booking(BaseModel):
-    id: str
-    windowId: str
-    slotId: str
-    startsAt: AwareDatetime
-    studentId: str
-    assignmentId: str
-    status: BookingStatus
-    cancelReason: str | None
-    attendance: Attendance | None
-
-
 class CancelRequest(BaseModel):
     reason: str | None = Field(None, max_length=300)
 
 
 class AttendanceUpdate(BaseModel):
     attendance: Literal["attended", "no_show"]
-
-
-class DayEntry(BaseModel):
-    slotId: str
-    windowId: str
-    startsAt: AwareDatetime
-    endsAt: AwareDatetime
-    hostId: str
-    booking: Booking | None
-    studentName: str | None
-    assignmentTitle: str | None
-
-
-class DaySchedule(BaseModel):
-    date: date_aliased
-    entries: list[DayEntry]
 
 
 class ErrorCode(
@@ -147,6 +106,63 @@ class ErrorCode(
 class Error(BaseModel):
     code: ErrorCode
     message: str = Field(..., description="Текст для пользователя, по-русски")
+
+
+class Slot(BaseModel):
+    id: str
+    startsAt: AwareDatetime
+    endsAt: AwareDatetime
+    taken: bool = Field(..., description="На слоте есть активная запись")
+    mine: bool = Field(
+        ..., description="Активная запись принадлежит текущему пользователю"
+    )
+    bookingId: str | None = Field(
+        None, description="Только для принимающего этого окна и преподавателя"
+    )
+    bookable: bool = Field(
+        ...,
+        description="Может ли текущий пользователь записаться на слот в момент `X-Server-Time`.\nВычисляется тем же правилом, что и `createBooking` (§2.5, §3.3–3.5). Правило одного\nзадания (§3.2) зависит от выбранного задания и здесь не учитывается. Это подсказка\nдля интерфейса: решение принимает `createBooking`.\n",
+    )
+    blockReason: ErrorCode | None = Field(
+        ...,
+        description="Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`\n(§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4) или\n`FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.\n",
+    )
+
+
+class Booking(BaseModel):
+    id: str
+    windowId: str
+    slotId: str
+    startsAt: AwareDatetime
+    studentId: str
+    assignmentId: str
+    status: BookingStatus
+    cancelReason: str | None
+    attendance: Attendance | None
+    cancellable: bool = Field(
+        ...,
+        description="Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же\nправилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница\nвключена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).\n",
+    )
+    cancelBlockReason: ErrorCode | None = Field(
+        ...,
+        description="Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`\n(§4.2), `BOOKING_NOT_ACTIVE` (§4.1) или `FORBIDDEN`. При `cancellable = true` — `null`.\n",
+    )
+
+
+class DayEntry(BaseModel):
+    slotId: str
+    windowId: str
+    startsAt: AwareDatetime
+    endsAt: AwareDatetime
+    hostId: str
+    booking: Booking | None
+    studentName: str | None
+    assignmentTitle: str | None
+
+
+class DaySchedule(BaseModel):
+    date: date_aliased
+    entries: list[DayEntry]
 
 
 class Window(BaseModel):
