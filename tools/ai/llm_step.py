@@ -165,11 +165,28 @@ def render_triage(d, meta):
     return "\n".join(out) + "\n"
 
 
-def drop_unsupported(d, task):
-    """Пункт без цитаты-доказательства не публикуется: это правило, а не просьба к модели."""
+def _norm(s: str) -> str:
+    return " ".join(s.replace('\\"', '"').split())
+
+
+def drop_unsupported(d, task, context):
+    """Пункт без цитаты или с цитатой, которой нет во входе, не публикуется.
+
+    Это правило кода, а не просьба к модели: выдуманная «цитата» отсекается сравнением
+    с контекстом (пробелы нормализуются, ведущие +/- диффа игнорируются)."""
     if task not in ("review", "docs-drift"):
         return d, 0
-    kept = [f for f in d["findings"] if f.get("evidence", "").strip()]
+    haystack = _norm("\n".join(line[1:] if line[:1] in "+- " else line for line in context.splitlines()))
+    haystack_raw = _norm(context)
+
+    def supported(f):
+        ev = f.get("evidence", "")
+        if not ev.strip():
+            return False
+        lines = [_norm(x) for x in ev.splitlines() if x.strip()]
+        return all(x in haystack or x in haystack_raw for x in lines)
+
+    kept = [f for f in d["findings"] if supported(f)]
     dropped = len(d["findings"]) - len(kept)
     d = {**d, "findings": kept}
     if dropped and not kept and d.get("verdict") == "changes_requested":
@@ -253,11 +270,14 @@ def main():
         status["errors"] = errors[:20]
         finish("rejected", f"{MARKER[args.task]}\n_AI-шаг `{args.task}`: ответ модели не прошёл схему "
                f"`{schema_rel}` ({len(errors)} ошибок, первая: {errors[0]}) — отклонён, не опубликован._\n")
-    data, dropped = drop_unsupported(data, args.task)
+    data, dropped = drop_unsupported(data, args.task, context)
     status["dropped_without_evidence"] = dropped
     text = globals()[renderer](data, {"task": args.task, "model": model})
     if dropped:
-        text += f"\n_Отброшено пунктов без цитаты-доказательства: {dropped}._\n"
+        text += f"\n_Отброшено пунктов без цитаты или с цитатой, которой нет во входе: {dropped}._\n"
+    if truncated:
+        text += (f"\n_Контекст обрезан до {MAX_CONTEXT_CHARS} символов: ревью неполное, "
+                 "часть спецификаций или регламента модель не видела._\n")
     finish("published", text)
 
 

@@ -88,7 +88,10 @@ def review(base: str, head: str, checks: str | None) -> str:
     ]
     if checks and Path(checks).exists():
         parts.append(block("Результаты детерминированных проверок", Path(checks).read_text(encoding="utf-8"), "md"))
-    parts += [spec_text, reg_excerpt(cited_points(diff, spec_text)), block("Дифф (без сгенерированного и lock-файлов)", diff, "diff")]
+    # Дифф — сразу после проверок: llm_step обрезает контекст с конца, и терять надо спеки, а не предмет ревью.
+    # Найдено AI-ревью PR #3.
+    parts += [block("Дифф (без сгенерированного и lock-файлов)", diff, "diff"),
+              reg_excerpt(cited_points(diff, spec_text)), spec_text]
     return "\n".join(p for p in parts if p)
 
 
