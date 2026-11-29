@@ -50,12 +50,17 @@ def main() -> None:
             notes.append("Нет критериев приёмки в форме «Дано … Когда … Тогда …» — задачу нельзя проверить.")
             add.add("needs-acceptance-criteria")
         refs = re.findall(r"§\s?(\d+\.\d+)", body)
+        proposes_change = "требует изменения регламента" in body.lower()
         bad = [r for r in refs if r not in points()]
-        if bad:
+        if bad and not proposes_change:
             notes.append("Ссылки на несуществующие пункты регламента: " + ", ".join(f"§{r}" for r in bad))
-        if not refs and "требует изменения регламента" not in body.lower():
+        elif bad:
+            # Issue предлагает новый пункт — несуществующий номер ожидаем, это не ошибка автора.
+            notes.append("Предлагаемые пункты (в действующей редакции их нет): " + ", ".join(f"§{r}" for r in bad)
+                         + ". Нужно решение владельца.")
+        if not refs and not proposes_change:
             notes.append("Нет ссылки на пункт регламента и нет пометки «требует изменения регламента».")
-        if "требует изменения регламента" in body.lower():
+        if proposes_change:
             add.add("needs-reglament-change")
     elif kind == "bug":
         add.add("bug")
@@ -67,7 +72,8 @@ def main() -> None:
     else:
         notes.append("Issue создана не по шаблону: выберите feature, bug или question.")
         add.add("needs-template")
-    if not notes and kind == "feature":
+    # «Готово к работе» — только если нет замечаний и не ждём решения владельца по регламенту.
+    if not notes and kind == "feature" and "needs-reglament-change" not in add:
         add.add("ready-for-review")
     Path(a.out).write_text(json.dumps({"kind": kind, "add_labels": sorted(add), "notes": notes},
                                       ensure_ascii=False, indent=1), encoding="utf-8")
