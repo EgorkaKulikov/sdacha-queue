@@ -17,11 +17,15 @@ BOOKING_ERRORS = {
     "NO_SHOW_LIMIT": (403, "У вас две неявки. Записаться можно только через преподавателя."),
     "WINDOW_CANCELLED": (409, "Окно отменено. Выберите другое окно."),
     "SLOT_TAKEN": (409, "Слот уже занят. Выберите другой."),
-    "TOO_LATE": (409, "До начала меньше 2 часов. Запишитесь через преподавателя."),
+    "TOO_LATE": (409, "До начала меньше 2 часов или слот уже начался. Выберите другой слот."),
 }
 CANCEL_ERRORS = {
     "FORBIDDEN": (403, "Отменить чужую запись может только принимающий или преподаватель."),
     "BOOKING_NOT_ACTIVE": (409, "Запись уже отменена."),
+    "ATTENDANCE_ALREADY_SET": (
+        409,
+        "Явка уже отмечена — запись не отменяется. Исправить отметку может преподаватель.",
+    ),
     "TOO_LATE": (409, "До начала меньше 2 часов. Обратитесь к принимающему или преподавателю."),
 }
 
@@ -96,9 +100,8 @@ class Service:
     # ---- окна ---------------------------------------------------------------------------------
 
     def _window_out(
-        self, c: sqlite3.Connection, w: sqlite3.Row, viewer: sqlite3.Row, now: datetime | None = None
+        self, c: sqlite3.Connection, w: sqlite3.Row, viewer: sqlite3.Row, now: datetime
     ) -> dict[str, Any]:
-        now = now or self.now()
         sees_ids = viewer["role"] == "teacher" or viewer["id"] == w["host_id"]  # §6.1–6.3
         self_service = viewer["role"] == "student"
         no_shows = self._no_show_count(c, viewer["id"]) if self_service else 0
@@ -173,7 +176,7 @@ class Service:
                 sid = f"{wid}-{s_start.astimezone(MOSCOW):%H%M}"
                 c.execute("INSERT INTO slots VALUES (?, ?, ?, ?)", (sid, wid, to_db(s_start), to_db(s_end)))
             w = c.execute("SELECT * FROM windows WHERE id = ?", (wid,)).fetchone()
-            return self._window_out(c, w, me)
+            return self._window_out(c, w, me, self.now())
 
     @staticmethod
     def _bookable(block: str | None) -> dict[str, Any]:
@@ -196,6 +199,7 @@ class Service:
                 "SELECT * FROM windows WHERE starts_at < ? AND ends_at > ? ORDER BY starts_at",
                 (to_db(hi), to_db(lo)),
             ).fetchall()
+            now = now or self.now()
             return [self._window_out(c, w, me, now) for w in rows]
 
     def cancel_window(self, user_id: str | None, window_id: str) -> dict[str, Any]:
@@ -214,19 +218,18 @@ class Service:
                 (rules.WINDOW_CANCELLED_REASON, window_id),
             )
             w = c.execute("SELECT * FROM windows WHERE id = ?", (window_id,)).fetchone()
-            return self._window_out(c, w, me)
+            return self._window_out(c, w, me, self.now())
 
     # ---- записи -------------------------------------------------------------------------------
 
-    def _booking_out(
-        self, row: sqlite3.Row, viewer: sqlite3.Row, now: datetime | None = None
-    ) -> dict[str, Any]:
+    def _booking_out(self, row: sqlite3.Row, viewer: sqlite3.Row, now: datetime) -> dict[str, Any]:
         block = rules.cancel_block(
             is_owner=viewer["id"] == row["student_id"],
             is_staff=self._is_staff(viewer, row),
             active=row["status"] == "active",
+            attendance_set=row["attendance"] is not None,
             slot_starts_at=from_db(row["slot_starts_at"]),
-            now=now or self.now(),
+            now=now,
         )
         return {
             "id": row["id"],
@@ -334,6 +337,7 @@ class Service:
             rows = c.execute(
                 self._BOOKING_SQL + "WHERE b.student_id = ? ORDER BY s.starts_at", (me["id"],)
             ).fetchall()
+            now = now or self.now()
             return [self._booking_out(r, me, now) for r in rows]
 
     def cancel_booking(self, user_id: str | None, booking_id: str, reason: str | None) -> dict[str, Any]:
@@ -348,6 +352,7 @@ class Service:
                 is_owner=me["id"] == b["student_id"],
                 is_staff=is_staff,
                 active=b["status"] == "active",
+                attendance_set=b["attendance"] is not None,
                 slot_starts_at=from_db(b["slot_starts_at"]),
                 now=now,
             )
@@ -392,6 +397,7 @@ class Service:
         """§6.2–6.3: ассистент — свои окна, преподаватель — все; день по Europe/Moscow (D-13)."""
         lo = datetime(day.year, day.month, day.day, tzinfo=MOSCOW)
         hi = lo + timedelta(days=1)
+        now = now or self.now()
         with self.store.read() as c:
             me = self._user(c, user_id)
             if me["role"] == "student":

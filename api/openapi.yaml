@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Очередь на сдачу API
-  version: 0.2.0
+  version: 0.2.1
   summary: Запись студентов на сдачу заданий курса
   description: |
     Единый контракт для backend и frontend. Правила записи, отмены и явки задаёт
@@ -199,9 +199,10 @@ paths:
       description: |
         Студент записывает себя; преподаватель может записать студента (`studentId`, §3.5).
         Любая запись: окно не отменено (§2.5), слот свободен (§3.3), у студента нет другой
-        активной записи на это задание на неначавшийся слот (§3.2, D-19). Только самостоятельная
-        запись: до начала слота не менее 7200 секунд, граница включена (§3.4), счётчик неявок
-        меньше 2 (§3.5). При одновременных запросах на один слот успешен ровно один.
+        активной записи на это задание на неначавшийся слот (§3.2, D-19), слот ещё не начался
+        (D-21). Только самостоятельная запись: до начала слота не менее 7200 секунд, граница
+        включена (§3.4), счётчик неявок меньше 2 (§3.5). При одновременных запросах на один слот
+        успешен ровно один.
       requestBody:
         required: true
         content:
@@ -248,7 +249,7 @@ paths:
         '409':
           description: |
             `SLOT_TAKEN` — слот занят (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — уже есть активная запись
-            на это задание (§3.2); `TOO_LATE` — до начала меньше 2 часов (§3.4);
+            на это задание (§3.2); `TOO_LATE` — до начала меньше 2 часов (§3.4) или слот уже начался (D-21);
             `WINDOW_CANCELLED` — окно отменено, свободных слотов в нём нет (§2.5, §3.1).
           content:
             application/json:
@@ -287,6 +288,7 @@ paths:
         Студент — свою активную запись, если до начала слота не менее 7200 секунд, граница
         включена (§4.1); иначе `TOO_LATE` (§4.2). Принимающий окна и преподаватель — любую
         активную запись в любой момент, `reason` обязателен (§4.3). Такая отмена не неявка.
+        Запись с отмеченной явкой не отменяет никто: `ATTENDANCE_ALREADY_SET` (§5.2, D-20).
       parameters:
         - $ref: '#/components/parameters/BookingId'
       requestBody:
@@ -310,7 +312,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            `TOO_LATE` — до начала меньше 2 часов (§4.2); `BOOKING_NOT_ACTIVE` — запись уже отменена.
+            `TOO_LATE` — до начала меньше 2 часов (§4.2); `BOOKING_NOT_ACTIVE` — запись уже отменена;
+            `ATTENDANCE_ALREADY_SET` — явка уже отмечена, исправляет её преподаватель (§5.2, D-20).
           content:
             application/json:
               schema:
@@ -598,7 +601,7 @@ components:
             - type: 'null'
           description: |
             Код, которым ответил бы `createBooking`, если `bookable = false`: `NO_SHOW_LIMIT`
-            (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4) или
+            (§3.5), `WINDOW_CANCELLED` (§2.5), `SLOT_TAKEN` (§3.3), `TOO_LATE` (§3.4, D-21) или
             `FORBIDDEN` (роль не записывает). При `bookable = true` — `null`.
     BookingCreate:
       type: object
@@ -646,13 +649,15 @@ components:
             Может ли текущий пользователь отменить запись в момент `X-Server-Time`. Тем же
             правилом, что и `cancelBooking`: студент — не позже чем за 7200 секунд, граница
             включена (§4.1–4.2); принимающий окна и преподаватель — в любой момент (§4.3).
+            Запись с отмеченной явкой — никто (§5.2, D-20).
         cancelBlockReason:
           oneOf:
             - $ref: '#/components/schemas/ErrorCode'
             - type: 'null'
           description: |
             Код, которым ответил бы `cancelBooking`, если `cancellable = false`: `TOO_LATE`
-            (§4.2), `BOOKING_NOT_ACTIVE` (§4.1) или `FORBIDDEN`. При `cancellable = true` — `null`.
+            (§4.2), `BOOKING_NOT_ACTIVE` (§4.1), `ATTENDANCE_ALREADY_SET` (§5.2, D-20) или
+            `FORBIDDEN`. При `cancellable = true` — `null`.
     CancelRequest:
       type: object
       properties:
@@ -718,12 +723,12 @@ components:
         | `REASON_REQUIRED` | §4.3 |
         | `SLOT_TAKEN` | §3.3 |
         | `ASSIGNMENT_ALREADY_BOOKED` | §3.2, D-19 |
-        | `TOO_LATE` | §3.4, §4.1–4.2 |
+        | `TOO_LATE` | §3.4, §4.1–4.2, D-21 |
         | `NO_SHOW_LIMIT` | §3.5 |
         | `WINDOW_CANCELLED` | §2.5, §3.1 |
         | `BOOKING_NOT_ACTIVE` | §4.1, §5.3 |
         | `SLOT_NOT_STARTED` | §5.1 |
-        | `ATTENDANCE_ALREADY_SET` | §5.2 |
+        | `ATTENDANCE_ALREADY_SET` | §5.2, D-20 |
         | `INTERNAL` | техническая |
       enum:
         - UNKNOWN_USER

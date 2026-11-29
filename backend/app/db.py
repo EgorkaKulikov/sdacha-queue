@@ -144,5 +144,7 @@ def seed_demo(store: Store, now: datetime) -> None:
     # Прошлое окно с одной неявкой у u-st-4: виден счётчик неявок.
     yesterday = (now.astimezone(MOSCOW) - timedelta(days=1)).date()
     past = svc.create_window("u-te-1", msk(15, day=yesterday), msk(16, day=yesterday), 15, "u-as-1")
-    b = svc.create_booking("u-te-1", past["slots"][0]["id"], "hw-1", "u-st-4")
+    # На начавшийся слот не записывает никто (D-21): записать «вчера утром», отметить сейчас.
+    before = service.Service(store, msk(9, day=yesterday))
+    b = before.create_booking("u-te-1", past["slots"][0]["id"], "hw-1", "u-st-4")
     svc.set_attendance("u-as-1", b["id"], "no_show")

@@ -9,10 +9,7 @@ def _booking(api, host=ASSIST):
 
 
 def _set_no_shows(api, n):
-    past = api.window("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z", host=ASSIST)
-    for i in range(n):
-        b = api.book(TEACHER, past["slots"][i]["id"], f"hw-{i + 1}", student=ANNA).json()
-        api.attend(ASSIST, b["id"], "no_show")
+    api.past_no_shows(ANNA, [f"hw-{i + 1}" for i in range(n)])
     assert api.no_shows(ANNA) == n
 
 
