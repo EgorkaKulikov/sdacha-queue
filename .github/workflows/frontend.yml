@@ -1,0 +1,62 @@
+name: frontend
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", "design/tokens.css", "design/components.css", "api/**", "backend/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", "design/tokens.css", "design/components.css", "api/**", "backend/**", ".github/workflows/frontend.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Зависимости (по package-lock.json)
+        run: npm ci
+
+      - name: Клиент из контракта перегенерирован и закоммичен
+        run: |
+          npm run gen
+          git diff --exit-code -- src/api || {
+            echo "::error::src/api/schema.d.ts расходится с api/openapi.yaml — запустите npm run gen и закоммитьте результат";
+            exit 1;
+          }
+
+      - name: tsc
+        run: npm run typecheck
+
+      - name: eslint
+        run: npm run lint
+
+      - name: vitest (карта состояний)
+        run: npm test
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Backend для e2e
+        working-directory: backend
+        run: uv sync --locked
+
+      - name: Браузер для e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: e2e (Playwright против живого backend)
+        run: npm run e2e
