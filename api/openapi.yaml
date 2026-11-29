@@ -1,0 +1,675 @@
+openapi: 3.1.0
+info:
+  title: Очередь на сдачу API
+  version: 0.1.0
+  summary: Запись студентов на сдачу заданий курса
+  description: |
+    Единый контракт для backend и frontend. Правила записи, отмены и явки задаёт
+    действующий регламент курса REG-QUEUE-2 (docs/reglament/REG-QUEUE-2.md); ссылки на его
+    пункты стоят в описаниях операций. Время — UTC (RFC 3339), сравнение без округления,
+    момент проверки — время сервера.
+
+    Учебный вход: текущий пользователь передаётся заголовком `X-User-Id` (без пароля).
+    Все ошибки имеют тело `Error` с машинным полем `code`.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:8000
+    description: Локальный запуск
+security:
+  - userId: []
+tags:
+  - name: users
+    description: Учебный вход и справочники
+  - name: windows
+    description: Окна приёма и слоты
+  - name: bookings
+    description: Запись, отмена и явка
+  - name: schedule
+    description: Список на день для принимающего
+paths:
+  /api/me:
+    get:
+      tags: [users]
+      operationId: getMe
+      summary: Текущий пользователь
+      responses:
+        '200':
+          description: Пользователь, его роль и счётчик неявок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: u-st-1
+                name: Анна Смирнова
+                role: student
+                noShowCount: 0
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+  /api/users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: Пользователи для учебного входа
+      security: []
+      responses:
+        '200':
+          description: Все пользователи курса
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/assignments:
+    get:
+      tags: [users]
+      operationId: listAssignments
+      summary: Задания курса
+      responses:
+        '200':
+          description: Задания, на которые можно записаться (REG-QUEUE-2 §3.1)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+              example:
+                - id: hw-3
+                  title: ДЗ-3. Интерполяция
+                - id: lab-2
+                  title: Лабораторная 2
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+  /api/windows:
+    get:
+      tags: [windows]
+      operationId: listWindows
+      summary: Окна приёма за период
+      description: |
+        Окна со слотами и занятостью. Студент видит только «свободен / занят» и свои записи,
+        но не имена других студентов (REG-QUEUE-2 §6.1).
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-03'
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-10'
+      responses:
+        '200':
+          description: Окна, пересекающие период
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Window'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [windows]
+      operationId: createWindow
+      summary: Открыть окно приёма
+      description: |
+        Только преподаватель (REG-QUEUE-2 §2.1). Окно делится на слоты без перерывов; длина
+        окна кратна длине слота (§2.2). Запись открыта сразу (§2.4).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WindowCreate'
+            example:
+              startsAt: '2026-12-03T12:00:00Z'
+              endsAt: '2026-12-03T15:00:00Z'
+              slotMinutes: 15
+              hostId: u-as-1
+      responses:
+        '201':
+          description: Окно создано; 12 свободных слотов в примере
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Window'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/windows/{windowId}/cancel:
+    post:
+      tags: [windows]
+      operationId: cancelWindow
+      summary: Отменить окно
+      description: |
+        Только преподаватель. Активные записи окна отменяются с причиной «окно отменено»
+        и не считаются неявками (REG-QUEUE-2 §2.5).
+      parameters:
+        - $ref: '#/components/parameters/WindowId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+            example:
+              reason: Преподаватель болен
+      responses:
+        '200':
+          description: Окно отменено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Window'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/bookings:
+    post:
+      tags: [bookings]
+      operationId: createBooking
+      summary: Записаться на слот
+      description: |
+        Студент записывает себя; преподаватель может записать студента (`studentId`).
+        Проверки для самостоятельной записи: слот свободен (§3.3), нет другой активной записи на
+        это задание (§3.2), до начала слота не менее 7200 секунд, граница включена (§3.4),
+        счётчик неявок меньше 2 (§3.5). При одновременных запросах на один слот успешен ровно один.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+            example:
+              slotId: w-1-0800
+              assignmentId: hw-3
+      responses:
+        '201':
+          description: Запись создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                id: b-17
+                windowId: w-1
+                slotId: w-1-0800
+                startsAt: '2026-12-03T14:00:00Z'
+                studentId: u-st-1
+                assignmentId: hw-3
+                status: active
+                cancelReason: null
+                attendance: null
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          description: |
+            `FORBIDDEN` — роль не может записывать; `NO_SHOW_LIMIT` — у студента две или более
+            неявки, самостоятельная запись закрыта (§3.5).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NO_SHOW_LIMIT
+                message: У вас две неявки. Записаться можно только через преподавателя.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            `SLOT_TAKEN` — слот занят (§3.3); `ASSIGNMENT_ALREADY_BOOKED` — уже есть активная запись
+            на это задание (§3.2); `TOO_LATE` — до начала меньше 2 часов (§3.4);
+            `WINDOW_CANCELLED` — окно отменено.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: SLOT_TAKEN
+                message: Слот уже занят. Выберите другой.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/bookings/my:
+    get:
+      tags: [bookings]
+      operationId: listMyBookings
+      summary: Мои записи
+      responses:
+        '200':
+          description: Записи текущего студента, включая отменённые
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+  /api/bookings/{bookingId}/cancel:
+    post:
+      tags: [bookings]
+      operationId: cancelBooking
+      summary: Отменить запись
+      description: |
+        Студент — свою активную запись, если до начала слота не менее 7200 секунд, граница
+        включена (§4.1); иначе `TOO_LATE` (§4.2). Принимающий окна и преподаватель — любую
+        активную запись в любой момент, `reason` обязателен (§4.3). Такая отмена не неявка.
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+      responses:
+        '200':
+          description: Запись отменена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            `TOO_LATE` — до начала меньше 2 часов (§4.2); `BOOKING_NOT_ACTIVE` — запись уже отменена.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: TOO_LATE
+                message: До начала меньше 2 часов. Обратитесь к принимающему или преподавателю.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/bookings/{bookingId}/attendance:
+    put:
+      tags: [bookings]
+      operationId: setAttendance
+      summary: Отметить явку
+      description: |
+        Принимающий окна — после начала слота (§5.1); преподаватель — также исправляет отметку
+        (§5.2). `no_show` увеличивает счётчик неявок студента (§5.3).
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceUpdate'
+            example:
+              attendance: no_show
+      responses:
+        '200':
+          description: Отметка сохранена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            `SLOT_NOT_STARTED` — слот ещё не начался; `BOOKING_NOT_ACTIVE` — запись отменена;
+            `ATTENDANCE_ALREADY_SET` — исправлять отметку может только преподаватель.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: SLOT_NOT_STARTED
+                message: Слот ещё не начался.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/schedule/day:
+    get:
+      tags: [schedule]
+      operationId: getDaySchedule
+      summary: Список на день
+      description: |
+        Ассистент — по окнам, где он принимающий (§6.2); преподаватель — по всем окнам (§6.3).
+        День — календарный день по Europe/Moscow.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-03'
+      responses:
+        '200':
+          description: Слоты дня с записями
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DaySchedule'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/students/{userId}/no-shows/reset:
+    post:
+      tags: [users]
+      operationId: resetNoShows
+      summary: Снять ограничение по неявкам
+      description: Только преподаватель; счётчик неявок обнуляется (REG-QUEUE-2 §5.4).
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Счётчик обнулён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/UnknownUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    userId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: Учебный вход без пароля (решение владельца D-12)
+  parameters:
+    WindowId:
+      name: windowId
+      in: path
+      required: true
+      schema:
+        type: string
+    BookingId:
+      name: bookingId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    UnknownUser:
+      description: '`UNKNOWN_USER` — заголовок X-User-Id отсутствует или пользователь не найден'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: UNKNOWN_USER
+            message: Выберите пользователя.
+    Forbidden:
+      description: '`FORBIDDEN` — роль не допускает операцию'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: FORBIDDEN
+            message: Недостаточно прав.
+    NotFound:
+      description: '`NOT_FOUND` — окно, слот, запись, задание или пользователь не найдены'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: NOT_FOUND
+            message: Не найдено.
+    ValidationError:
+      description: |
+        `VALIDATION_ERROR` — некорректные поля; `WINDOW_NOT_DIVISIBLE` — длина окна не кратна
+        длине слота (§2.2); `REASON_REQUIRED` — причина обязательна (§4.3).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: WINDOW_NOT_DIVISIBLE
+            message: Длина окна должна быть кратна длине слота.
+    InternalError:
+      description: '`INTERNAL` — внутренняя ошибка'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Role:
+      type: string
+      enum: [student, assistant, teacher]
+    User:
+      type: object
+      required: [id, name, role, noShowCount]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        noShowCount:
+          type: integer
+          minimum: 0
+          description: Число неявок в курсе (§5.3); для преподавателя и ассистента 0
+    Assignment:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+    WindowCreate:
+      type: object
+      required: [startsAt, endsAt, hostId]
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        slotMinutes:
+          type: integer
+          minimum: 5
+          maximum: 120
+          default: 15
+        hostId:
+          type: string
+          description: Преподаватель или ассистент (§2.3)
+    Window:
+      type: object
+      required: [id, startsAt, endsAt, slotMinutes, hostId, status, slots]
+      properties:
+        id:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        slotMinutes:
+          type: integer
+        hostId:
+          type: string
+        status:
+          type: string
+          enum: [open, cancelled]
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+    Slot:
+      type: object
+      required: [id, startsAt, endsAt, taken, mine]
+      properties:
+        id:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        taken:
+          type: boolean
+          description: На слоте есть активная запись
+        mine:
+          type: boolean
+          description: Активная запись принадлежит текущему пользователю
+        bookingId:
+          type: [string, 'null']
+          description: Только для принимающего этого окна и преподавателя
+    BookingCreate:
+      type: object
+      required: [slotId, assignmentId]
+      properties:
+        slotId:
+          type: string
+        assignmentId:
+          type: string
+        studentId:
+          type: string
+          description: Только для преподавателя — записать студента (§3.5)
+    BookingStatus:
+      type: string
+      enum: [active, cancelled]
+    Attendance:
+      type: [string, 'null']
+      enum: [attended, no_show, null]
+    Booking:
+      type: object
+      required: [id, windowId, slotId, startsAt, studentId, assignmentId, status, cancelReason, attendance]
+      properties:
+        id:
+          type: string
+        windowId:
+          type: string
+        slotId:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        studentId:
+          type: string
+        assignmentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        cancelReason:
+          type: [string, 'null']
+        attendance:
+          $ref: '#/components/schemas/Attendance'
+    CancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    AttendanceUpdate:
+      type: object
+      required: [attendance]
+      properties:
+        attendance:
+          type: string
+          enum: [attended, no_show]
+    DayEntry:
+      type: object
+      required: [slotId, windowId, startsAt, endsAt, hostId, booking, studentName, assignmentTitle]
+      properties:
+        slotId:
+          type: string
+        windowId:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        hostId:
+          type: string
+        booking:
+          oneOf:
+            - $ref: '#/components/schemas/Booking'
+            - type: 'null'
+        studentName:
+          type: [string, 'null']
+        assignmentTitle:
+          type: [string, 'null']
+    DaySchedule:
+      type: object
+      required: [date, entries]
+      properties:
+        date:
+          type: string
+          format: date
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayEntry'
+    ErrorCode:
+      type: string
+      enum:
+        - UNKNOWN_USER
+        - FORBIDDEN
+        - NOT_FOUND
+        - VALIDATION_ERROR
+        - WINDOW_NOT_DIVISIBLE
+        - REASON_REQUIRED
+        - SLOT_TAKEN
+        - ASSIGNMENT_ALREADY_BOOKED
+        - TOO_LATE
+        - NO_SHOW_LIMIT
+        - WINDOW_CANCELLED
+        - BOOKING_NOT_ACTIVE
+        - SLOT_NOT_STARTED
+        - ATTENDANCE_ALREADY_SET
+        - INTERNAL
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          description: Текст для пользователя, по-русски

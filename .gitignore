@@ -1,0 +1,6 @@
+.llm-log/
+__pycache__/
+node_modules/
+.venv/
+*.pyc
+.DS_Store
