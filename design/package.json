@@ -1,0 +1,13 @@
+{
+  "name": "sdacha-queue-design",
+  "private": true,
+  "type": "module",
+  "description": "Скриншоты и аудит прототипов дизайна «Очереди на сдачу»",
+  "scripts": {
+    "shoot": "node shoot.mjs",
+    "contrast": "python3 check_contrast.py"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

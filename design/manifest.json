@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "sdacha-queue",
+  "name": "Очередь на сдачу",
+  "category": "Productivity & SaaS",
+  "description": "Design system for a course hand-in queue: students book 15-minute slots, hosts mark attendance. Paper-and-ink, one accent, state shown by outline, hatch, icon and label, not colour alone.",
+  "source": {
+    "type": "user",
+    "origin": "Authored by Veai Agent following open-design design-systems/_schema and craft rules; inputs: docs/product/PRD.md, api/openapi.yaml"
+  },
+  "files": {
+    "design": "DESIGN.md",
+    "tokens": "tokens.css",
+    "designTokens": "tokens.json",
+    "components": "kit.html"
+  },
+  "craft": {
+    "applies": ["state-coverage", "accessibility-baseline", "anti-ai-slop", "color"],
+    "suggested": [],
+    "exemptions": []
+  }
+}

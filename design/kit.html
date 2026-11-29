@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кит компонентов — Очередь на сдачу</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar__in">
+    <div class="brand"><span class="brand__mark" aria-hidden="true"></span>Очередь на сдачу · кит компонентов</div>
+    <span class="small muted">Источник значений — tokens.css · карта состояний — state-map.md</span>
+  </div>
+</header>
+
+<main class="page">
+  <h1>Кит компонентов</h1>
+  <p class="muted" style="max-width:70ch;margin-top:var(--space-2)">Каждый вариант компонента соответствует полю или коду ошибки API (<span class="num">api/openapi.yaml</span>). Если у состояния API нет варианта здесь, это дефект дизайна, а не повод для импровизации во фронтенде.</p>
+
+  <!-- ── Tokens ── -->
+  <section class="kit-section" data-od-id="kit-tokens">
+    <h2>Токены</h2>
+    <p class="muted small">Один бренд-цвет — «чернила». Состояния слота различаются не только цветом: контур, штриховка, иконка и подпись.</p>
+    <div class="kit-grid">
+      <div class="kit-cell"><div class="swatch" style="background:var(--bg)"></div><span class="kit-cell__name">--bg · фон</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--surface)"></div><span class="kit-cell__name">--surface · карточка</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--fg)"></div><span class="kit-cell__name">--fg · текст</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--muted)"></div><span class="kit-cell__name">--muted · вторичный текст</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--accent)"></div><span class="kit-cell__name">--accent · действие, выбор, фокус</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--success)"></div><span class="kit-cell__name">--success · пришёл</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--warn)"></div><span class="kit-cell__name">--warn · отказ по правилу</span></div>
+      <div class="kit-cell"><div class="swatch" style="background:var(--danger)"></div><span class="kit-cell__name">--danger · ошибка, не пришёл</span></div>
+    </div>
+    <div class="kit-grid">
+      <div class="kit-cell"><p style="font-family:var(--font-display);font-size:var(--text-3xl);line-height:1.1">Запись на сдачу</p><span class="kit-cell__name">display · --font-display · --text-3xl</span></div>
+      <div class="kit-cell"><p>Записаться и отменить запись можно не позже чем за 2 часа до начала слота.</p><span class="kit-cell__name">body · --font-body · --text-base</span></div>
+      <div class="kit-cell"><p class="num" style="font-size:var(--text-lg);font-weight:600">15:30–15:45</p><span class="kit-cell__name">время · --font-mono · tabular-nums</span></div>
+      <div class="kit-cell"><button class="btn btn--secondary" type="button">Фокус: нажмите Tab</button><span class="kit-cell__name">--focus-ring · 2px бумага + 2px чернила</span></div>
+    </div>
+  </section>
+
+  <!-- ── SlotChip ── -->
+  <section class="kit-section" data-od-id="kit-slotchip">
+    <h2>SlotChip</h2>
+    <p class="muted small">Поля <span class="num">Slot.taken</span>, <span class="num">Slot.mine</span> + время сервера. Слот — радиокнопка в группе SlotGrid.</p>
+    <fieldset class="slot-grid"><legend class="visually-hidden">Варианты SlotChip</legend>
+    <div class="kit-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+      <div class="kit-cell"><label class="slot slot--free"><input type="radio" name="k" value="a"><span class="slot__face"><span class="slot__time">16:15</span><span class="slot__label">Свободен</span></span></label><span class="kit-cell__name">free · taken=false</span></div>
+      <div class="kit-cell"><label class="slot slot--free"><input type="radio" name="k" value="b" checked><span class="slot__face"><span class="slot__time">15:30</span><span class="slot__label">Выбран</span></span></label><span class="kit-cell__name">selected · клиентский выбор</span></div>
+      <div class="kit-cell"><label class="slot slot--taken"><input type="radio" name="k" value="c" disabled><span class="slot__face"><span class="slot__time">15:45</span><span class="slot__label">Занят</span></span></label><span class="kit-cell__name">taken · taken=true, mine=false</span></div>
+      <div class="kit-cell"><label class="slot slot--mine"><input type="radio" name="k" value="d" disabled><span class="slot__face"><span class="slot__time">17:00</span><span class="slot__label"><svg aria-hidden="true"><use href="#i-check"/></svg>Ваша: ДЗ-3</span></span></label><span class="kit-cell__name">mine · mine=true</span></div>
+      <div class="kit-cell"><label class="slot slot--closed"><input type="radio" name="k" value="e" disabled><span class="slot__face"><span class="slot__time">15:00</span><span class="slot__label"><svg aria-hidden="true"><use href="#i-lock"/></svg>Запись закрыта</span></span></label><span class="kit-cell__name">closed · &lt; 2 ч до начала (§3.4)</span></div>
+      <div class="kit-cell"><label class="slot slot--taken slot--error"><input type="radio" name="k" value="f" disabled><span class="slot__face"><span class="slot__time">16:30</span><span class="slot__label">Только что заняли</span></span></label><span class="kit-cell__name">lost · после 409 SLOT_TAKEN</span></div>
+    </div></fieldset>
+  </section>
+
+  <!-- ── WindowHeader ── -->
+  <section class="kit-section" data-od-id="kit-windowheader">
+    <h2>WindowHeader</h2>
+    <p class="muted small"><span class="num">Window.status</span> = open | cancelled; принимающий — <span class="num">hostId</span>.</p>
+    <div class="stack" style="margin-top:var(--space-4)">
+      <div class="panel"><div class="window-header"><h3 class="window-header__date">Чт, 3 декабря</h3><span class="window-header__time">15:00–18:00</span><span class="window-header__meta">Принимает Пётр Петров · слоты по 15 минут</span><span class="window-header__stats">свободно 5 из 12</span></div></div>
+      <div class="panel window--cancelled"><div class="window-header"><h3 class="window-header__date">Пт, 4 декабря</h3><span class="window-header__time">10:00–11:00</span><span class="status-tag status-tag--danger">Окно отменено</span><span class="window-header__meta">Принимает Елена Кузнецова</span></div></div>
+    </div>
+  </section>
+
+  <!-- ── BookingCard ── -->
+  <section class="kit-section" data-od-id="kit-bookingcard">
+    <h2>BookingCard</h2>
+    <p class="muted small"><span class="num">Booking.status</span>, <span class="num">cancelReason</span>, <span class="num">attendance</span> + время сервера.</p>
+    <div class="kit-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <div class="kit-cell">
+        <article class="booking"><div class="booking__top"><div><p class="booking__when">Чт, 3 дек · 17:00</p><p class="booking__what">ДЗ-3. Интерполяция</p><p class="booking__meta">Принимает Пётр Петров</p></div><span class="status-tag status-tag--ok">Активна</span></div>
+          <p class="booking__note"><svg aria-hidden="true"><use href="#i-clock"/></svg>Отменить самостоятельно можно до 15:00.</p>
+          <div><button class="btn btn--danger-quiet" type="button">Отменить запись</button></div></article>
+        <span class="kit-cell__name">active · можно отменить (≥ 2 ч, §4.1)</span>
+      </div>
+      <div class="kit-cell">
+        <article class="booking"><div class="booking__top"><div><p class="booking__when">Чт, 3 дек · 17:00</p><p class="booking__what">ДЗ-3. Интерполяция</p></div><span class="status-tag status-tag--ok">Активна</span></div>
+          <div class="booking__confirm"><span class="small" style="font-weight:600">Отменить запись на 17:00?</span><button class="btn btn--danger-quiet" type="button">Да, отменить</button><button class="btn btn--secondary" type="button">Оставить</button></div></article>
+        <span class="kit-cell__name">active · подтверждение отмены</span>
+      </div>
+      <div class="kit-cell">
+        <article class="booking"><div class="booking__top"><div><p class="booking__when">Чт, 3 дек · 15:15</p><p class="booking__what">Лабораторная 2</p></div><span class="status-tag status-tag--ok">Активна</span></div>
+          <p class="booking__note" id="kit-late"><svg aria-hidden="true"><use href="#i-lock"/></svg>До начала меньше 2 часов — отменить самостоятельно нельзя. Обратитесь к принимающему (Пётр Петров) или преподавателю.</p>
+          <div><button class="btn" type="button" aria-disabled="true" aria-describedby="kit-late">Отменить запись</button></div></article>
+        <span class="kit-cell__name">active · поздно отменять (&lt; 2 ч, §4.2)</span>
+      </div>
+      <div class="kit-cell">
+        <article class="booking booking--cancelled"><div class="booking__top"><div><p class="booking__when">Пт, 4 дек · 10:15</p><p class="booking__what">ДЗ-3. Интерполяция</p></div><span class="status-tag status-tag--muted">Отменена</span></div>
+          <p class="booking__note"><svg aria-hidden="true"><use href="#i-x"/></svg>Окно отменено: «Преподаватель болен». Неявкой не считается.</p></article>
+        <span class="kit-cell__name">cancelled · cancelReason показан</span>
+      </div>
+      <div class="kit-cell">
+        <article class="booking"><div class="booking__top"><div><p class="booking__when">Вт, 1 дек · 15:45</p><p class="booking__what">ДЗ-2. Квадратуры</p></div><span class="status-tag status-tag--danger"><svg width="12" height="12" aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></div>
+          <p class="booking__note">Неявка учтена. Неявок в курсе: 1 из 2 допустимых для самостоятельной записи.</p></article>
+        <span class="kit-cell__name">past · attendance=no_show</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── AttendanceRow ── -->
+  <section class="kit-section" data-od-id="kit-attendancerow">
+    <h2>AttendanceRow</h2>
+    <p class="muted small">Строка списка на день. Отметка доступна после начала слота (§5.1); поставленную меняет только преподаватель (§5.2).</p>
+    <table class="day-table" style="margin-top:var(--space-4)">
+      <caption class="visually-hidden">Варианты AttendanceRow</caption>
+      <thead><tr><th scope="col">Время</th><th scope="col">Студент</th><th scope="col">Задание</th><th scope="col">Статус</th><th scope="col">Явка</th></tr></thead>
+      <tbody>
+        <tr class="row--now"><th scope="row">16:15</th><td class="cell-who who"><strong>Дмитрий Лебедев</strong></td><td class="cell-what">ДЗ-3. Интерполяция</td><td class="cell-status">Идёт</td>
+          <td class="cell-att"><div class="seg" role="radiogroup" aria-label="Явка: Дмитрий Лебедев"><label><input type="radio" name="k1" value="attended"><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label><label><input type="radio" name="k1" value="no_show"><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label></div></td></tr>
+        <tr><th scope="row">15:00</th><td class="cell-who who">Иван Орлов</td><td class="cell-what">ДЗ-3. Интерполяция</td><td class="cell-status muted">Прошёл</td>
+          <td class="cell-att"><div class="seg" role="radiogroup" aria-label="Явка: Иван Орлов"><label><input type="radio" name="k2" value="attended" checked disabled><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label><label><input type="radio" name="k2" value="no_show" disabled><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label></div></td></tr>
+        <tr><th scope="row">15:45</th><td class="cell-who who">Мария Ким</td><td class="cell-what">ДЗ-3. Интерполяция</td><td class="cell-status muted">Прошёл</td>
+          <td class="cell-att"><div class="seg" role="radiogroup" aria-label="Явка: Мария Ким"><label><input type="radio" name="k3" value="attended" disabled><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label><label><input type="radio" name="k3" value="no_show" checked disabled><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label></div></td></tr>
+        <tr><th scope="row">17:00</th><td class="cell-who who">Анна Смирнова</td><td class="cell-what">ДЗ-3. Интерполяция</td><td class="cell-status"><button class="btn btn--secondary" type="button" style="min-height:36px;font-size:var(--text-sm)">Отменить…</button></td>
+          <td class="cell-att small muted"><svg width="12" height="12" aria-hidden="true"><use href="#i-lock"/></svg> Отметка — после 17:00</td></tr>
+        <tr class="row--cancelled"><th scope="row">16:00</th><td class="cell-who who">Олег Зуев</td><td class="cell-what">Лабораторная 2</td><td class="cell-status" colspan="2"><span class="status-tag status-tag--muted">Отменена</span> <span class="small muted">«Попросил перенести» · не неявка</span></td></tr>
+        <tr class="row--empty"><th scope="row">17:30</th><td class="cell-who" colspan="4">Свободно</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── Banner ── -->
+  <section class="kit-section" data-od-id="kit-banner">
+    <h2>Banner</h2>
+    <p class="muted small">Ответ об ошибке <span class="num">Error {code, message}</span>. Вид выбирается по <span class="num">code</span>, текст — из state-map.md, не из <span class="num">message</span> сервера. Каждый баннер отвечает: что случилось, почему, что делать.</p>
+    <div class="kit-grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+      <div class="kit-cell"><div class="banner banner--warn" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-alert"/></svg><p class="banner__title">Слот 16:30 только что заняли</p><p class="banner__body">Пока вы выбирали, на него записался другой студент. Сетка обновлена — выберите другой слот.</p><p class="banner__code">SLOT_TAKEN · §3.3</p></div><span class="kit-cell__name">warn · 409 SLOT_TAKEN</span></div>
+      <div class="kit-cell"><div class="banner banner--warn" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-alert"/></svg><p class="banner__title">На «ДЗ-3. Интерполяция» вы уже записаны</p><p class="banner__body">Ваша запись — чт, 3 декабря, 17:00. На одно задание можно иметь только одну активную запись.</p><div class="banner__actions"><a class="btn btn--secondary" href="#">Перейти к записи на 17:00</a></div><p class="banner__code">ASSIGNMENT_ALREADY_BOOKED · §3.2</p></div><span class="kit-cell__name">warn · 409 ASSIGNMENT_ALREADY_BOOKED</span></div>
+      <div class="kit-cell"><div class="banner banner--warn" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-alert"/></svg><p class="banner__title">До начала слота меньше 2 часов</p><p class="banner__body">Самостоятельно записаться или отменить запись уже нельзя. Обратитесь к принимающему или преподавателю.</p><p class="banner__code">TOO_LATE · §3.4, §4.2</p></div><span class="kit-cell__name">warn · 409 TOO_LATE</span></div>
+      <div class="kit-cell"><div class="banner banner--error" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-stop"/></svg><p class="banner__title">Самостоятельная запись закрыта</p><p class="banner__body">У вас 2 неявки. Записаться можно через преподавателя; он же может снять ограничение.</p><p class="banner__code">NO_SHOW_LIMIT · §3.5, §5.4</p></div><span class="kit-cell__name">error · 403 NO_SHOW_LIMIT</span></div>
+      <div class="kit-cell"><div class="banner banner--warn" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-alert"/></svg><p class="banner__title">Окно отменено</p><p class="banner__body">Запись в это окно невозможна. Выберите другое окно.</p><p class="banner__code">WINDOW_CANCELLED · §2.5</p></div><span class="kit-cell__name">warn · 409 WINDOW_CANCELLED</span></div>
+      <div class="kit-cell"><div class="banner banner--info" role="status"><svg class="banner__icon" aria-hidden="true"><use href="#i-info"/></svg><p class="banner__title">Слот ещё не начался</p><p class="banner__body">Явку можно отметить после 16:30.</p><p class="banner__code">SLOT_NOT_STARTED · §5.1</p></div><span class="kit-cell__name">info · 409 SLOT_NOT_STARTED</span></div>
+      <div class="kit-cell"><div class="banner banner--error" role="alert"><svg class="banner__icon" aria-hidden="true"><use href="#i-stop"/></svg><p class="banner__title">Не удалось сохранить</p><p class="banner__body">Сервер не ответил. Ваш выбор сохранён на экране — повторите попытку.</p><div class="banner__actions"><button class="btn btn--secondary" type="button">Повторить</button></div><p class="banner__code">INTERNAL · сеть или 5xx</p></div><span class="kit-cell__name">error · 500 INTERNAL / сеть</span></div>
+      <div class="kit-cell"><div class="banner banner--success" role="status"><svg class="banner__icon" aria-hidden="true"><use href="#i-ok"/></svg><p class="banner__title">Вы записаны: чт, 3 декабря, 15:30</p><p class="banner__body">ДЗ-3. Интерполяция · принимает Пётр Петров. Отменить можно до 13:30.</p></div><span class="kit-cell__name">success · 201 Booking</span></div>
+    </div>
+  </section>
+
+  <!-- ── Buttons & fields ── -->
+  <section class="kit-section" data-od-id="kit-controls">
+    <h2>Кнопки и поля</h2>
+    <div class="kit-grid">
+      <div class="kit-cell"><button class="btn btn--primary" type="button">Записаться на 15:30</button><span class="kit-cell__name">primary · одно на экран</span></div>
+      <div class="kit-cell"><button class="btn btn--primary btn--pending" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Записываем…</button><span class="kit-cell__name">primary · ожидание ответа</span></div>
+      <div class="kit-cell"><button class="btn btn--secondary" type="button">Оставить</button><span class="kit-cell__name">secondary</span></div>
+      <div class="kit-cell"><button class="btn btn--danger-quiet" type="button">Отменить запись</button><span class="kit-cell__name">danger-quiet · разрушающее</span></div>
+      <div class="kit-cell"><div class="field"><label for="k-as">Задание</label><select id="k-as"><option>ДЗ-3. Интерполяция</option><option>Лабораторная 2</option></select></div><span class="kit-cell__name">field · select</span></div>
+      <div class="kit-cell"><div class="field field--error"><label for="k-reason">Причина отмены</label><textarea id="k-reason" aria-invalid="true" aria-describedby="k-reason-err"></textarea><p class="field__error" id="k-reason-err">Укажите причину — её увидит студент.</p></div><span class="kit-cell__name">field · 422 REASON_REQUIRED (§4.3)</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

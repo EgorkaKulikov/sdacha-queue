@@ -1,0 +1,130 @@
+/* ─────────────────────────────────────────────────────────────────────────
+ * design/tokens.css — «Очередь на сдачу»
+ *
+ * Canonical compiled tokens of the design system (Open Design package
+ * contract: manifest.json + DESIGN.md + tokens.css). Shared schema tokens
+ * (A1/A2/B-slot) follow open-design/design-systems/_schema; product
+ * tokens (--slot-*, --banner-*) are C-extensions documented in DESIGN.md §2.
+ *
+ * Source of truth for values is this file; tokens.json mirrors it.
+ * Frontend imports this file as is — do not redefine values in components.
+ * ─────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* A1-identity */
+  --bg:           #f8f7f3;   /* warm paper: the app is used for hours on a lab PC */
+  --surface:      #ffffff;
+  --fg:           #1c1f26;
+  --accent:       #1d5a86;   /* «чернила»: the only brand colour, primary action + selection */
+  --font-display: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* B-slot */
+  --fg-2:         #0f1115;
+  --muted:        #545a68;   /* secondary text, ≥ 4.5:1 on --bg and --surface */
+  --meta:         var(--muted);
+  --surface-warm: #efece4;
+  --border:       #8b8f99;   /* control outlines, ≥ 3:1 on --bg (WCAG 1.4.11) */
+  --border-soft:  #e2ded4;   /* separators only, never the sole outline of a control */
+
+  /* A2: accent states */
+  --accent-on:     #ffffff;
+  --accent-hover:  #174b70;
+  --accent-active: #123d5c;
+  --accent-tint:   #e6eef5;  /* selected background, text on it stays --fg */
+
+  /* A2: semantic state (text-safe on --surface and on their own tints) */
+  --success:      #1d6b3f;
+  --success-tint: #e5f2ea;
+  --warn:         #8a5a00;
+  --warn-tint:    #fbf0d9;
+  --danger:       #a8261b;
+  --danger-tint:  #fbe9e7;
+  --info:         var(--accent);
+  --info-tint:    var(--accent-tint);
+
+  /* A1-structure: type scale (1.200, base 16) */
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-lg:   18px;
+  --text-xl:   22px;
+  --text-2xl:  28px;
+  --text-3xl:  34px;
+  --text-4xl:  40px;
+  --leading-tight: 1.2;
+  --leading-body:  1.5;
+  --tracking-display: -0.01em;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* A2: spacing (4px grid) */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* A2: radius */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-pill: 9999px;
+
+  /* A2: elevation — three levels only */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border-soft);
+  --elev-raised: 0 1px 2px rgba(28, 31, 38, 0.06), 0 4px 12px rgba(28, 31, 38, 0.06);
+
+  /* A2: focus — two rings: paper gap + ink ring (≥ 3:1 against both neighbours) */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+
+  /* A2: motion */
+  --motion-fast:   150ms;
+  --motion-base:   200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* A1-structure: layout */
+  --container-max: 1120px;
+  --container-gutter-desktop: 32px;
+  --container-gutter-tablet:  24px;
+  --container-gutter-phone:   16px;
+  --section-y-desktop: 32px;
+  --section-y-tablet:  24px;
+  --section-y-phone:   16px;
+  --touch-min: 44px;
+
+  /* C-extensions: slot states (API Slot.taken / Slot.mine / server time) */
+  --slot-free-bg:       var(--surface);
+  --slot-free-fg:       var(--fg);
+  --slot-free-border:   var(--border);
+  --slot-taken-bg:      var(--surface-warm);
+  --slot-taken-fg:      var(--muted);
+  --slot-taken-border:  var(--border-soft);
+  --slot-taken-hatch:   rgba(84, 90, 104, 0.14);
+  --slot-mine-bg:       var(--accent-tint);
+  --slot-mine-fg:       var(--fg-2);
+  --slot-mine-border:   var(--accent);
+  --slot-closed-bg:     var(--bg);
+  --slot-closed-fg:     var(--muted);
+  --slot-closed-border: var(--border-soft);
+  --slot-selected-bg:   var(--accent);
+  --slot-selected-fg:   var(--accent-on);
+  --slot-error-border:  var(--danger);
+
+  /* C-extensions: banners (API Error.code → severity, see state-map.md) */
+  --banner-error-bg:   var(--danger-tint);
+  --banner-error-fg:   var(--danger);
+  --banner-warn-bg:    var(--warn-tint);
+  --banner-warn-fg:    var(--warn);
+  --banner-info-bg:    var(--info-tint);
+  --banner-info-fg:    var(--accent-hover);
+  --banner-success-bg: var(--success-tint);
+  --banner-success-fg: var(--success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-base: 0ms; }
+}

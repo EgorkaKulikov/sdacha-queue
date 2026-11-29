@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запись на сдачу — Очередь на сдачу</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!--
+  Экран студента. Состояние на макете:
+  время сервера 2026-12-03T10:30:00Z (13:30 МСК); пользователь u-st-1 «Анна Смирнова», noShowCount = 0.
+  Студент выбрал слот 15:30 и задание hw-3 и нажал «Записаться» → POST /api/bookings ответил
+  409 ASSIGNMENT_ALREADY_BOOKED (REG-QUEUE-2 §3.2): на hw-3 уже есть запись b-17 на 17:00.
+  Данные: примеры api/openapi.yaml (окно w-1, 12:00–15:00Z, слоты по 15 минут, принимающий u-as-1;
+  запись b-17; задания hw-3, lab-2; отказ окна «Преподаватель болен»).
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<a class="skip-link" href="#content">К записи</a>
+<header class="topbar">
+  <div class="topbar__in">
+    <div class="brand"><span class="brand__mark" aria-hidden="true"></span>Очередь на сдачу</div>
+    <div class="whoami">
+      <span class="server-time">Время сервера: <span class="num">13:30</span> МСК</span>
+      <span>Анна Смирнова</span><span class="role-tag">студент</span>
+      <a href="#" class="small">Сменить пользователя</a>
+    </div>
+  </div>
+</header>
+
+<main id="content" class="page" data-od-id="student-booking">
+  <div class="page__head">
+    <h1>Запись на сдачу</h1>
+    <p class="muted">Записаться и отменить запись можно не позже чем за 2 часа до начала слота.</p>
+  </div>
+
+  <div class="layout-2">
+    <!-- Левая колонка: окна приёма -->
+    <div class="stack-lg">
+      <section class="panel" aria-labelledby="w1-title" data-od-id="window-w-1">
+        <div class="window-header">
+          <h2 id="w1-title" class="window-header__date">Чт, 3 декабря</h2>
+          <span class="window-header__time">15:00–18:00</span>
+          <span class="window-header__meta">Принимает Пётр Петров · слоты по 15 минут</span>
+          <span class="window-header__stats">свободно 5 из 12</span>
+        </div>
+
+        <fieldset class="slot-grid">
+          <legend class="visually-hidden">Слоты окна 3 декабря, 15:00–18:00</legend>
+          <div class="slot-grid__items">
+            <label class="slot slot--closed"><input type="radio" name="slot" value="w-1-0000" disabled>
+              <span class="slot__face"><span class="slot__time">15:00</span><span class="slot__label"><svg aria-hidden="true"><use href="#i-lock"/></svg>Запись закрыта</span></span></label>
+            <label class="slot slot--mine"><input type="radio" name="slot" value="w-1-0100" disabled>
+              <span class="slot__face"><span class="slot__time">15:15</span><span class="slot__label"><svg aria-hidden="true"><use href="#i-check"/></svg>Ваша: Лаб. 2</span></span></label>
+            <label class="slot slot--free"><input type="radio" name="slot" value="w-1-0200" checked aria-describedby="booking-error">
+              <span class="slot__face"><span class="slot__time">15:30</span><span class="slot__label">Выбран</span></span></label>
+            <label class="slot slot--taken"><input type="radio" name="slot" value="w-1-0300" disabled>
+              <span class="slot__face"><span class="slot__time">15:45</span><span class="slot__label">Занят</span></span></label>
+            <label class="slot slot--taken"><input type="radio" name="slot" value="w-1-0400" disabled>
+              <span class="slot__face"><span class="slot__time">16:00</span><span class="slot__label">Занят</span></span></label>
+            <label class="slot slot--free"><input type="radio" name="slot" value="w-1-0500">
+              <span class="slot__face"><span class="slot__time">16:15</span><span class="slot__label">Свободен</span></span></label>
+            <label class="slot slot--taken"><input type="radio" name="slot" value="w-1-0600" disabled>
+              <span class="slot__face"><span class="slot__time">16:30</span><span class="slot__label">Занят</span></span></label>
+            <label class="slot slot--free"><input type="radio" name="slot" value="w-1-0700">
+              <span class="slot__face"><span class="slot__time">16:45</span><span class="slot__label">Свободен</span></span></label>
+            <label class="slot slot--mine"><input type="radio" name="slot" value="w-1-0800" disabled>
+              <span class="slot__face"><span class="slot__time">17:00</span><span class="slot__label"><svg aria-hidden="true"><use href="#i-check"/></svg>Ваша: ДЗ-3</span></span></label>
+            <label class="slot slot--taken"><input type="radio" name="slot" value="w-1-0900" disabled>
+              <span class="slot__face"><span class="slot__time">17:15</span><span class="slot__label">Занят</span></span></label>
+            <label class="slot slot--free"><input type="radio" name="slot" value="w-1-1000">
+              <span class="slot__face"><span class="slot__time">17:30</span><span class="slot__label">Свободен</span></span></label>
+            <label class="slot slot--free"><input type="radio" name="slot" value="w-1-1100">
+              <span class="slot__face"><span class="slot__time">17:45</span><span class="slot__label">Свободен</span></span></label>
+          </div>
+          <div class="slot-legend" aria-hidden="true">
+            <span><i style="background:var(--slot-free-bg);box-shadow:inset 0 0 0 1px var(--slot-free-border)"></i>Свободен</span>
+            <span><i style="background:var(--slot-taken-bg);box-shadow:inset 0 0 0 1px var(--slot-taken-border)"></i>Занят</span>
+            <span><i style="background:var(--slot-mine-bg);box-shadow:inset 0 0 0 2px var(--slot-mine-border)"></i>Ваша запись</span>
+            <span><i style="background:var(--slot-closed-bg);box-shadow:inset 0 0 0 1px var(--border)"></i>Меньше 2 часов до начала</span>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="panel window--cancelled" aria-labelledby="w2-title" data-od-id="window-w-2">
+        <div class="window-header">
+          <h2 id="w2-title" class="window-header__date">Пт, 4 декабря</h2>
+          <span class="window-header__time">10:00–11:00</span>
+          <span class="status-tag status-tag--danger">Окно отменено</span>
+          <span class="window-header__meta">Принимает Елена Кузнецова</span>
+        </div>
+        <p class="muted" style="margin-top:var(--space-3)">Причина: «Преподаватель болен». Записи в этом окне отменены и неявками не считаются.</p>
+      </section>
+    </div>
+
+    <!-- Правая колонка: оформление записи и мои записи -->
+    <aside class="stack-lg" aria-label="Запись и мои записи">
+      <form class="panel panel--raised stack" aria-labelledby="form-title" data-od-id="booking-form" onsubmit="return false">
+        <h2 id="form-title" class="panel__title">Новая запись</h2>
+
+        <div class="banner banner--warn" role="alert" id="booking-error">
+          <svg class="banner__icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p class="banner__title">На «ДЗ-3. Интерполяция» вы уже записаны</p>
+          <p class="banner__body">Ваша запись — чт, 3 декабря, 17:00. На одно задание можно иметь только одну активную запись. Чтобы сдать в 15:30, сначала отмените запись на 17:00.</p>
+          <div class="banner__actions">
+            <a class="btn btn--secondary" href="#b-17">Перейти к записи на 17:00</a>
+          </div>
+          <p class="banner__code">ASSIGNMENT_ALREADY_BOOKED · регламент §3.2</p>
+        </div>
+
+        <div class="field">
+          <span class="small" style="font-weight:600">Слот</span>
+          <p><span class="num" style="font-size:var(--text-lg);font-weight:600">15:30–15:45</span> · чт, 3 декабря</p>
+        </div>
+        <div class="field">
+          <label for="assignment">Задание</label>
+          <select id="assignment" name="assignmentId">
+            <option value="hw-3" selected>ДЗ-3. Интерполяция</option>
+            <option value="lab-2">Лабораторная 2</option>
+          </select>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Записаться на 15:30</button>
+      </form>
+
+      <section aria-labelledby="my-title" class="stack" data-od-id="my-bookings">
+        <h2 id="my-title">Мои записи</h2>
+
+        <article class="booking booking--highlight" id="b-17" tabindex="-1" aria-labelledby="b17-what">
+          <div class="booking__top">
+            <div>
+              <p class="booking__when">Чт, 3 дек · 17:00</p>
+              <p class="booking__what" id="b17-what">ДЗ-3. Интерполяция</p>
+              <p class="booking__meta">Принимает Пётр Петров</p>
+            </div>
+            <span class="status-tag status-tag--ok">Активна</span>
+          </div>
+          <p class="booking__note"><svg aria-hidden="true"><use href="#i-clock"/></svg>Отменить самостоятельно можно до 15:00.</p>
+          <div><button class="btn btn--danger-quiet" type="button">Отменить запись</button></div>
+        </article>
+
+        <article class="booking" aria-labelledby="b12-what">
+          <div class="booking__top">
+            <div>
+              <p class="booking__when">Чт, 3 дек · 15:15</p>
+              <p class="booking__what" id="b12-what">Лабораторная 2</p>
+              <p class="booking__meta">Принимает Пётр Петров</p>
+            </div>
+            <span class="status-tag status-tag--ok">Активна</span>
+          </div>
+          <p class="booking__note" id="b12-why"><svg aria-hidden="true"><use href="#i-lock"/></svg>До начала меньше 2 часов — отменить самостоятельно нельзя. Обратитесь к принимающему (Пётр Петров) или преподавателю.</p>
+          <div><button class="btn" type="button" aria-disabled="true" aria-describedby="b12-why">Отменить запись</button></div>
+        </article>
+
+        <article class="booking booking--cancelled" aria-labelledby="b09-what">
+          <div class="booking__top">
+            <div>
+              <p class="booking__when">Пт, 4 дек · 10:15</p>
+              <p class="booking__what" id="b09-what">ДЗ-3. Интерполяция</p>
+            </div>
+            <span class="status-tag status-tag--muted">Отменена</span>
+          </div>
+          <p class="booking__note"><svg aria-hidden="true"><use href="#i-x"/></svg>Окно отменено: «Преподаватель болен». Неявкой не считается.</p>
+        </article>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

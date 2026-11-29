@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Список на день — Очередь на сдачу</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!--
+  Экран принимающего: список на день (GET /api/schedule/day?date=2026-12-03).
+  Состояние на макете: время сервера 2026-12-03T13:20:00Z (16:20 МСК); пользователь u-as-1
+  «Пётр Петров», роль assistant, видит только свои окна (REG-QUEUE-2 §6.2).
+  Явку отмечают после начала слота (§5.1); уже поставленную отметку ассистент не меняет —
+  это делает преподаватель (§5.2, код ATTENDANCE_ALREADY_SET).
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<a class="skip-link" href="#content">К списку</a>
+<header class="topbar">
+  <div class="topbar__in">
+    <div class="brand"><span class="brand__mark" aria-hidden="true"></span>Очередь на сдачу</div>
+    <div class="whoami">
+      <span class="server-time">Время сервера: <span class="num">16:20</span> МСК</span>
+      <span>Пётр Петров</span><span class="role-tag">ассистент</span>
+      <a href="#" class="small">Сменить пользователя</a>
+    </div>
+  </div>
+</header>
+
+<main id="content" class="page" data-od-id="day-schedule">
+  <div class="page__head">
+    <h1>Список на день</h1>
+    <div class="field" style="grid-auto-flow:column;align-items:center;gap:var(--space-3)">
+      <label for="day">Дата</label>
+      <input id="day" type="date" value="2026-12-03">
+    </div>
+  </div>
+
+  <section class="stack" aria-labelledby="w1-title" data-od-id="day-window-w-1">
+    <div class="window-header">
+      <h2 id="w1-title" class="window-header__date">Чт, 3 декабря</h2>
+      <span class="window-header__time">15:00–18:00</span>
+      <span class="window-header__meta">ваше окно · слоты по 15 минут</span>
+      <span class="window-header__stats">записано 7 · пришли 2 · не пришли 1 · ждёт отметки 1</span>
+    </div>
+
+    <div class="banner banner--info">
+      <svg class="banner__icon" aria-hidden="true"><use href="#i-info"/></svg>
+      <p class="banner__title">Явку можно отметить после начала слота</p>
+      <p class="banner__body">Поставленную отметку меняет только преподаватель. Неявка засчитывается студенту; после двух неявок он записывается только через преподавателя.</p>
+    </div>
+
+    <table class="day-table">
+      <caption class="visually-hidden">Записи на 3 декабря, окно 15:00–18:00</caption>
+      <thead>
+        <tr><th scope="col">Время</th><th scope="col">Студент</th><th scope="col">Задание</th><th scope="col">Статус</th><th scope="col">Явка</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">15:00</th>
+          <td class="cell-who who">Иван Орлов</td>
+          <td class="cell-what">ДЗ-3. Интерполяция</td>
+          <td class="cell-status muted">Прошёл</td>
+          <td class="cell-att">
+            <div class="seg" role="radiogroup" aria-label="Явка: Иван Орлов, 15:00" aria-describedby="locked-hint">
+              <label><input type="radio" name="a-1500" value="attended" checked disabled><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label>
+              <label><input type="radio" name="a-1500" value="no_show" disabled><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">15:15</th>
+          <td class="cell-who who">Анна Смирнова</td>
+          <td class="cell-what">Лабораторная 2</td>
+          <td class="cell-status muted">Прошёл</td>
+          <td class="cell-att">
+            <div class="seg" role="radiogroup" aria-label="Явка: Анна Смирнова, 15:15" aria-describedby="locked-hint">
+              <label><input type="radio" name="a-1515" value="attended" checked disabled><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label>
+              <label><input type="radio" name="a-1515" value="no_show" disabled><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr class="row--empty">
+          <th scope="row">15:30</th>
+          <td class="cell-who" colspan="4">Свободно</td>
+        </tr>
+        <tr>
+          <th scope="row">15:45</th>
+          <td class="cell-who who">Мария Ким</td>
+          <td class="cell-what">ДЗ-3. Интерполяция</td>
+          <td class="cell-status muted">Прошёл</td>
+          <td class="cell-att">
+            <div class="seg" role="radiogroup" aria-label="Явка: Мария Ким, 15:45" aria-describedby="locked-hint">
+              <label><input type="radio" name="a-1545" value="attended" disabled><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label>
+              <label><input type="radio" name="a-1545" value="no_show" checked disabled><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr class="row--cancelled">
+          <th scope="row">16:00</th>
+          <td class="cell-who who">Олег Зуев</td>
+          <td class="cell-what">Лабораторная 2</td>
+          <td class="cell-status" colspan="2"><span class="status-tag status-tag--muted">Отменена</span> <span class="small muted">«Попросил перенести» · не неявка</span></td>
+        </tr>
+        <tr class="row--now">
+          <th scope="row">16:15</th>
+          <td class="cell-who who"><strong>Дмитрий Лебедев</strong></td>
+          <td class="cell-what">ДЗ-3. Интерполяция</td>
+          <td class="cell-status">Идёт</td>
+          <td class="cell-att">
+            <div class="seg" role="radiogroup" aria-label="Явка: Дмитрий Лебедев, 16:15">
+              <label><input type="radio" name="a-1615" value="attended"><span><svg aria-hidden="true"><use href="#i-check"/></svg>Пришёл</span></label>
+              <label><input type="radio" name="a-1615" value="no_show"><span><svg aria-hidden="true"><use href="#i-x"/></svg>Не пришёл</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">16:30</th>
+          <td class="cell-who who">Софья Ерина</td>
+          <td class="cell-what">ДЗ-3. Интерполяция</td>
+          <td class="cell-status"><button class="btn btn--secondary" type="button" style="min-height:36px;font-size:var(--text-sm)">Отменить…</button></td>
+          <td class="cell-att small muted"><svg width="12" height="12" aria-hidden="true"><use href="#i-lock"/></svg> Отметка — после 16:30</td>
+        </tr>
+        <tr class="row--empty">
+          <th scope="row">16:45</th>
+          <td class="cell-who" colspan="4">Свободно</td>
+        </tr>
+        <tr>
+          <th scope="row">17:00</th>
+          <td class="cell-who who">Анна Смирнова</td>
+          <td class="cell-what">ДЗ-3. Интерполяция</td>
+          <td class="cell-status"><button class="btn btn--secondary" type="button" style="min-height:36px;font-size:var(--text-sm)">Отменить…</button></td>
+          <td class="cell-att small muted"><svg width="12" height="12" aria-hidden="true"><use href="#i-lock"/></svg> Отметка — после 17:00</td>
+        </tr>
+        <tr>
+          <th scope="row">17:15</th>
+          <td class="cell-who who">Глеб Миронов</td>
+          <td class="cell-what">Лабораторная 2</td>
+          <td class="cell-status"><button class="btn btn--secondary" type="button" style="min-height:36px;font-size:var(--text-sm)">Отменить…</button></td>
+          <td class="cell-att small muted"><svg width="12" height="12" aria-hidden="true"><use href="#i-lock"/></svg> Отметка — после 17:15</td>
+        </tr>
+        <tr class="row--empty">
+          <th scope="row">17:30</th>
+          <td class="cell-who" colspan="4">Свободно</td>
+        </tr>
+        <tr class="row--empty">
+          <th scope="row">17:45</th>
+          <td class="cell-who" colspan="4">Свободно</td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="locked-hint" class="small muted">Отметка уже поставлена — исправить её может преподаватель.</p>
+  </section>
+</main>
+</body>
+</html>
