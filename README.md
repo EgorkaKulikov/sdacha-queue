@@ -9,7 +9,7 @@
 | Шаг | Артефакт | Чем проверяется |
 |---|---|---|
 | Идея | [`docs/product/idea.md`](docs/product/idea.md) — исходные слова владельца | — |
-| Требования | [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md) (решения D-01…D-19), [`docs/product/PRD.md`](docs/product/PRD.md), [`docs/product/glossary.md`](docs/product/glossary.md) | ревью владельца |
+| Требования | [`docs/product/owner-decisions.md`](docs/product/owner-decisions.md) (решения D-NN; нумерация — по самому файлу, новое решение получает следующий свободный номер), [`docs/product/PRD.md`](docs/product/PRD.md), [`docs/product/glossary.md`](docs/product/glossary.md) | ревью владельца |
 | Норма | регламент курса [`docs/reglament/`](docs/reglament/README.md): каталог редакций, действующая `REG-QUEUE-2`, архив и черновик | отбор по `status` и `effective_from` |
 | Спецификация | OpenSpec [`openspec/specs/`](openspec/specs/): `windows`, `booking`, `attendance` | `openspec validate --strict` |
 | Контракт | [`api/openapi.yaml`](api/openapi.yaml) — 12 операций, единый для backend и frontend | `redocly lint` |
@@ -23,7 +23,7 @@
 ```sh
 python3 tools/check_refs.py
 npx -y @fission-ai/openspec@2.2.0 validate --all --strict
-npx -y @redocly/cli lint api/openapi.yaml
+npx -y @redocly/cli@2.85.0 lint api/openapi.yaml
 ```
 
 ## Вызовы LLM
