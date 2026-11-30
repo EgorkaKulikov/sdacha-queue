@@ -36,7 +36,7 @@ AI-шаги (`ai-review`, `release`, `docs-drift`, `issue-triage`) вызыва�
 
 ## Почему не GitHub Models
 
-GitHub Models (`https://models.github.ai/inference`, токен `GITHUB_TOKEN` с правом `models: read`) в ноябре 2026 года на этот репозиторий отвечал `HTTP 200` с телом `OK` вместо ответа модели — и из Actions, и с личным токеном (проверка — в истории ветки `providers-github-models`). Если у вас он работает, это тоже вариант Б: `OPENAI_BASE_URL=https://models.github.ai/inference`, ключ — `GITHUB_TOKEN` или личный токен.
+GitHub Models (`https://models.github.ai/inference`, токен `GITHUB_TOKEN` с правом `models: read`) в ноябре 2026 года на этот репозиторий отвечал `HTTP 200` с телом `OK` вместо ответа модели — и из Actions, и с личным токеном (прогон https://github.com/EgorkaKulikov/sdacha-queue/actions/runs/46327539238: `HTTP/2 200`, `content-type: text/plain`, тело `OK`; временная ветка проверки удалена). Если у вас он работает, это тоже вариант Б: `OPENAI_BASE_URL=https://models.github.ai/inference`, ключ — `GITHUB_TOKEN` или личный токен.
 
 ## Безопасность
 
