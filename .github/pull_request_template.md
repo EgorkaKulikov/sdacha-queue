@@ -16,7 +16,7 @@
 
 - [ ] `python3 tools/check_refs.py`
 - [ ] `npx -y @fission-ai/openspec@2.2.0 validate --all --strict`
-- [ ] `npx -y @redocly/cli lint api/openapi.yaml`
+- [ ] `npx -y @redocly/cli@2.85.0 lint api/openapi.yaml`
 - [ ] `cd backend && uv run pytest -q` — <!-- число тестов; какие новые; был ли красный прогон до реализации -->
 - [ ] Мутация или ручная проверка границы: <!-- что сломали и что покраснело -->
 
