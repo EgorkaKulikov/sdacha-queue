@@ -85,11 +85,28 @@ jobs:
             --checks checks.md > context.md
           wc -c context.md
 
+      - name: Бесплатная локальная модель, если ключа нет и включена AI_LOCAL=1
+        if: vars.AI_LOCAL == '1'
+        env:
+          HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+          AI_LOCAL_MODEL: ${{ vars.AI_LOCAL_MODEL }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then echo "ключ задан — локальная модель не нужна"; exit 0; fi
+          sh tools/ai/local_model.sh >> "$GITHUB_ENV"
+
       - name: AI-шаг (любой OpenAI-совместимый провайдер из секретов)
+        if: env.OPENAI_BASE_URL == ''
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
           AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 tools/ai/llm_step.py --task review --context context.md \
+            --out review.md --artifacts .ai/review
+          cat review.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: AI-шаг (локальная модель в раннере)
+        if: env.OPENAI_BASE_URL != ''
         run: |
           python3 tools/ai/llm_step.py --task review --context context.md \
             --out review.md --artifacts .ai/review

@@ -30,11 +30,30 @@ jobs:
             ${{ steps.prev.outputs.tag && format('--prev {0}', steps.prev.outputs.tag) || '' }} \
             --out changelog.md
 
+      - name: Бесплатная локальная модель, если ключа нет и включена AI_LOCAL=1
+        if: vars.AI_LOCAL == '1'
+        env:
+          HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+          AI_LOCAL_MODEL: ${{ vars.AI_LOCAL_MODEL }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then echo "ключ задан — локальная модель не нужна"; exit 0; fi
+          sh tools/ai/local_model.sh >> "$GITHUB_ENV"
+
       - name: AI-черновик заметок
+        if: env.OPENAI_BASE_URL == ''
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
           AI_MODEL: ${{ vars.AI_MODEL || 'gpt-5.4-mini' }}
+        run: |
+          python3 tools/ai/context.py release --tag "$GITHUB_REF_NAME" \
+            ${{ steps.prev.outputs.tag && format('--prev-tag {0}', steps.prev.outputs.tag) || '' }} \
+            --changelog changelog.md > context.md
+          python3 tools/ai/llm_step.py --task release-notes --context context.md \
+            --out notes_ai.md --artifacts .ai/release
+
+      - name: AI-черновик заметок (локальная модель в раннере)
+        if: env.OPENAI_BASE_URL != ''
         run: |
           python3 tools/ai/context.py release --tag "$GITHUB_REF_NAME" \
             ${{ steps.prev.outputs.tag && format('--prev-tag {0}', steps.prev.outputs.tag) || '' }} \
