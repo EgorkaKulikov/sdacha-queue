@@ -87,8 +87,11 @@ def validate(value, schema, path="$"):
 
 
 # ---------------------------------------------------------------- провайдер
-def call_provider(messages, model, base_url, api_key, timeout=180):
+def call_provider(messages, model, base_url, api_key, timeout=180, schema=None):
     body = {"model": model, "messages": messages, "response_format": {"type": "json_object"}}
+    if schema is not None:  # AI_STRUCTURED=1: провайдер сам держит форму ответа (Ollama, OpenAI)
+        body["response_format"] = {"type": "json_schema",
+                                   "json_schema": {"name": "answer", "schema": schema, "strict": False}}
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/chat/completions",
         data=json.dumps(body).encode(),
@@ -241,7 +244,10 @@ def main():
                    "(секреты OPENAI_API_KEY, OPENAI_BASE_URL, AI_MODEL не заданы). "
                    "Детерминированные проверки выше выполнены._\n")
         base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
-        res = call_provider(messages, model, base_url, api_key)
+        structured = os.environ.get("AI_STRUCTURED", "").strip() in ("1", "true", "yes")
+        status["structured"] = structured
+        res = call_provider(messages, model, base_url, api_key, timeout=int(os.environ.get("AI_TIMEOUT", "180")),
+                            schema=schema if structured else None)
         status.update({k: res.get(k) for k in ("status", "seconds", "usage")})
         (art / "response.raw.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         if not res["ok"]:
