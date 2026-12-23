@@ -23,6 +23,13 @@ MSK time; the API uses UTC. `{…}` — a value substituted from the data.
 - after `409 SLOT_TAKEN` on this slot — `lost` (taken and a red outline), “Just taken”;
   re-read the window and drop the selection.
 
+### Temporary booking close on an open window
+
+Not in the map yet: teacher closes new booking without `Window.status = cancelled`. Must be a
+**separate** row (reason visible), not the same caption as `TOO_LATE` / `NO_SHOW_LIMIT` / cancelled
+header. Blocked until D-NN in `docs/product/owner-decisions.md` and a contract field exist — do not
+invent status, ErrorCode, or legend here.
+
 ## 2. My bookings (`GET /api/bookings/my` → `Booking`)
 
 - `status = active`, `cancellable = true` — `active`, text “You can cancel on your own until

@@ -65,7 +65,9 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   §6. Exception: issues labelled `practice` or `homework`, where the task and acceptance criteria are
   given in the issue text.
 - No secrets or API keys in code, logs or prompts.
-
+- Temporary close of booking on a window without cancelling it has no REG-QUEUE-2 clause and no D-NN.
+  See open questions in `docs/product/owner-decisions.md`. Do not invent policy, ErrorCode, or a new
+  `Window.status`. Stop at specification until the owner answers.
 ## Don't
 
 - Edit the reglament to make tests pass. Exception: an issue that carries an approved clause text.

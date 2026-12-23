@@ -57,3 +57,23 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+
+
+## Open questions (not decisions)
+
+Not decisions — do not invent answers. Feature work is blocked at specification until these are
+recorded as D-NN (and the reglament updated if needed).
+
+### Temporary close of booking on a window (window not cancelled)
+
+Teacher closes **new** booking on one window with a reason; window stays visible; student cannot
+book free slots; UI state must differ from cancelled window, taken slot, `TOO_LATE`, `NO_SHOW_LIMIT`.
+Re-open restores normal rules. Out of scope: mass close, notifications, moves.
+
+1. Who may close/re-open (creator only, any teacher, host assistant)?
+2. Existing active bookings — keep or cancel (reason / no-show)?
+3. Block self-booking only, or also teacher booking a student?
+4. Reason required? Free text or enum?
+5. May the student still cancel an existing booking under §4?
+6. API: window flag+reason, new status, or only `Slot.blockReason`?
