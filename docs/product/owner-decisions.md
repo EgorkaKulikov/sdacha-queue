@@ -57,3 +57,24 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+  ## Open questions (not decided)
+
+These are product gaps: there is no reglament clause and no D-NN yet. An agent or developer must not
+invent answers. Capture the chosen wording in a new D-NN and, if needed, a draft clause for the
+owner to put into the reglament; only then write the OpenSpec change.
+
+- **Q-01. Temporary close of registration on a window.** A teacher may need to stop new bookings on
+  an open window without cancelling it (students still see the window; existing bookings stay). REG-
+  QUEUE-2 only defines full cancellation (§2.5). Unresolved:
+  1. Who may close and reopen registration (teacher only, or also the host assistant)?
+  2. Is a reason mandatory, and where is it stored and shown (window field vs bookings)?
+  3. Do existing active bookings remain, or is any side effect required?
+  4. When registration is closed, may a teacher still book a student onto a free slot of that window?
+  5. How does the window state differ in the API and UI from `status = cancelled`, from a slot with
+     `bookable = false` / “Booking closed” (§3.4), and from other booking refusals?
+  6. What error code does `createBooking` return for a closed window, and what is `Slot.blockReason`?
+  7. What is the reopen path (operation, permissions, effect on flags)?
+
+  Naming note: design already uses “Booking closed” for the slot-level §3.4 state
+  (`design/state-map.md`, `SlotChip.closed`). Window-level registration control must use a different
+  label and component variant so the two states are not confused.

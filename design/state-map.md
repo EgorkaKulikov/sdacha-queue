@@ -22,6 +22,11 @@ MSK time; the API uses UTC. `{…}` — a value substituted from the data.
   than 2 hours to the start” (§3.4).
 - after `409 SLOT_TAKEN` on this slot — `lost` (taken and a red outline), “Just taken”;
   re-read the window and drop the selection.
+> **Not in contract (product gap Q-01).** A window-level “registration closed” state (teacher stops
+> new bookings without cancelling the window; reason visible; distinct from `cancelled` and from
+> slot `closed`) has no API field and no row here yet. Do not map it to `Window.status = cancelled`
+> or to `SlotChip.closed`. After the owner decides (see `docs/product/owner-decisions.md` Q-01),
+> add a dedicated header variant and state-map row before implementation.
 
 ## 2. My bookings (`GET /api/bookings/my` → `Booking`)
 

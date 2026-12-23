@@ -49,16 +49,24 @@ Run the app:
 
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
+If the task needs behaviour that has no §N.M in the reglament in force and no D-NN in
+`docs/product/owner-decisions.md` (including the «Open questions» section), stop: list the open
+product questions in the issue or OpenSpec proposal. Do not invent a status, error code or rule.
+Window lifecycle beyond cancel (§2.5) — e.g. temporary close of registration — is in that category
+until the owner decides (see Q-01).
 
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.
 - Do not hand-edit generated files (`backend/app/generated/`, `frontend/src/api/schema.d.ts`) —
   regenerate them.
-- A task that changes a booking, cancellation or attendance rule: read `.skills/rule-change/SKILL.md`
-  first.
+- A task that changes a booking, cancellation, attendance or window-lifecycle rule: read
+  `.skills/rule-change/SKILL.md` first.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
+- Do not reuse `Window.status = cancelled` or the slot label “Booking closed” (§3.4 /
+  `SlotChip.closed`) for a different product meaning. A new visible window state needs its own
+  contract field or enum value, a `design/state-map.md` row, and a distinct UI variant.
 - Everything in the repository is in English: code, identifiers, docs, UI copy, `message`
   strings, reglament, specs, product docs. Example data is English too (names, assignments).
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`
