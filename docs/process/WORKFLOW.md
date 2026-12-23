@@ -23,7 +23,9 @@ on its own.
    Human: the author answers, the owner removes `needs-*` and takes the task into work.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
    and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
-   in the PR.
+   in the PR. If the issue has no §N.M and no D-NN (or only an open question in
+   `owner-decisions.md`), the proposal lists the open product questions and does **not** invent a
+   rule, status or error code; work stops until the owner decides.
 3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
    → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
    `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
@@ -79,8 +81,10 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
 2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
-   `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
-   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
+   `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking,
+   cancellation, attendance or window-lifecycle rule, the agent reads the skill
+   `.skills/rule-change/SKILL.md`. If the proposal invents a product rule with no § or D-NN, send
+   it back: the open questions belong to the owner, not the agent.
 3. Give the agent the task «tests from the scenarios first, show me the red run», then the
    implementation.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a
