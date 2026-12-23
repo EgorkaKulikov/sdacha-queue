@@ -46,19 +46,34 @@ Run the app:
    `docs/product/owner-decisions.md`.
 3. API shape — `api/openapi.yaml`, the single source for both backend and frontend. Error codes are
    the `ErrorCode` schema.
+4. Visible states — `design/state-map.md`: API response → component variant → text and action. The
+   frontend picks a variant only by this map (`frontend/src/view.ts`); a response with no row is a
+   defect of the map or of the contract, not a reason to improvise.
 
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
+
+If the task needs a rule that is not in the reglament in force and not in a `D-NN`, stop and describe
+the gap. A `Q-NN` in `docs/product/owner-decisions.md` is an open question, not a decision. Do not
+reuse the nearest clause: `search_reglament` always returns the closest passages, never a statement
+that a rule is missing.
 
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.
 - Do not hand-edit generated files (`backend/app/generated/`, `frontend/src/api/schema.d.ts`) —
   regenerate them.
-- A task that changes a booking, cancellation or attendance rule: read `.skills/rule-change/SKILL.md`
-  first.
+- A task that changes a booking, cancellation or attendance rule, whether booking on a window is
+  open, or a visible window/slot state: read `.skills/rule-change/SKILL.md` first.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
+- Cancelling a window (§2.5) is not the same as closing booking on a window. `Window.status` is
+  `open` or `cancelled`; a temporary close is neither and must not be stored as `cancelled`.
+- The slot caption “Booking closed” is the current `closed` variant (`taken = false`,
+  `bookable = false`, `design/state-map.md` §1). Do not reuse that variant or caption for a
+  window-level state, a cancelled window or a taken slot.
+- A new observable API state needs its own row in `design/state-map.md` in the same change. If the
+  map has no row for the response, stop and ask for one.
 - Everything in the repository is in English: code, identifiers, docs, UI copy, `message`
   strings, reglament, specs, product docs. Example data is English too (names, assignments).
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`

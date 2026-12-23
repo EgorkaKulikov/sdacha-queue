@@ -96,6 +96,15 @@ def review(base: str, head: str, checks: str | None) -> str:
     ]
     if checks and Path(checks).exists():
         parts.append(block("Deterministic check results", Path(checks).read_text(encoding="utf-8"), "md"))
+    # The sources of truth that are not the reglament: an owner decision is a basis, an open question
+    # is not; a visible state must have a row in the map. Without them the reviewer cannot tell a rule
+    # from an invented one, so they go before the diff.
+    for title, path in [("Owner decisions and open questions (D-NN / Q-NN)",
+                         ROOT / "docs" / "product" / "owner-decisions.md"),
+                        ("State map (API → component → text)", ROOT / "design" / "state-map.md"),
+                        ("Glossary", ROOT / "docs" / "product" / "glossary.md")]:
+        if path.exists():
+            parts.append(block(f"{title} — {path.relative_to(ROOT)}", path.read_text(encoding="utf-8"), "md"))
     # The diff goes right after the checks: llm_step trims the context from the end, and the specs
     # are cheaper to lose than the subject of the review. Found by the AI review of PR #3.
     parts += [block("Diff (generated and lock files excluded)", diff, "diff"),

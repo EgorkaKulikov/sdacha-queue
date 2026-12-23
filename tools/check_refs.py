@@ -2,8 +2,9 @@
 """Traceability check: reglament → specs → contract.
 
 Checks:
-1. every §N.M reference in the specs, the PRD and the contract points to an existing clause of
-   the reglament edition in force;
+1. every §N.M reference in the specs, the product docs (PRD, glossary, owner decisions), the design
+   docs (state map, DESIGN) and the contract points to an existing clause of the reglament edition
+   in force, and every D-NN reference points to an existing owner decision;
 2. every OpenSpec requirement references a reglament clause or an owner decision (D-NN);
 3. every error code from ErrorCode in the contract is mapped to a reglament clause or marked as
    technical (the table in the ErrorCode description);
@@ -26,6 +27,13 @@ SPECS = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
 CONTRACT = ROOT / "api" / "openapi.yaml"
 PRD = ROOT / "docs" / "product" / "PRD.md"
 DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
+# Product and design docs carry §N.M and D-NN references too: the glossary disambiguates the terms, the
+# state map ties every visible state to an API field. A stale reference here misleads the agent just as
+# much as a stale reference in a spec.
+GLOSSARY = ROOT / "docs" / "product" / "glossary.md"
+STATE_MAP = ROOT / "design" / "state-map.md"
+DESIGN = ROOT / "design" / "DESIGN.md"
+TRACED_DOCS = [PRD, GLOSSARY, STATE_MAP, DESIGN]
 
 
 
@@ -52,9 +60,12 @@ def main() -> int:
     errors: list[str] = []
 
     contract = CONTRACT.read_text(encoding="utf-8")
-    for path in [*SPECS, PRD, CONTRACT]:
-        for ref in sorted(cited(path.read_text(encoding="utf-8")) - valid):
+    for path in [*SPECS, *TRACED_DOCS, CONTRACT]:
+        text = path.read_text(encoding="utf-8")
+        for ref in sorted(cited(text) - valid):
             errors.append(f"{path.relative_to(ROOT)}: §{ref} is not in {reg_id}")
+        for d in sorted(set(re.findall(r"\bD-\d+\b", text)) - decisions):
+            errors.append(f"{path.relative_to(ROOT)}: references a missing {d}")
 
     spec_codes: set[str] = set()
     for spec in SPECS:

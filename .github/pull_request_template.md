@@ -10,6 +10,8 @@
 
 - OpenSpec change: `openspec/changes/<id>/` (or «behaviour does not change»)
 - Contract `api/openapi.yaml`: <!-- fields, codes, version; «unchanged» -->
+- Visible states: `design/state-map.md: <section/row>` <!-- one row per new observable state; «unchanged» -->
+- Basis: <!-- which §N.M or D-NN the behaviour rests on. A Q-NN is an open question, not a basis — stop and ask the owner -->
 - Generated code regenerated: <!-- backend/scripts/gen.sh, the frontend client -->
 
 ## How it was verified
@@ -19,6 +21,7 @@
 - [ ] `npx -y @redocly/cli@2.85.0 lint api/openapi.yaml`
 - [ ] `cd backend && uv run pytest -q` — <!-- the test count; which ones are new; was there a red run before the implementation -->
 - [ ] A mutation or a manual boundary check: <!-- what was broken and what went red -->
+- [ ] If a visible state changed — `design/state-map.md` got a new row (not a reused variant)
 
 ## Not done / risks
 

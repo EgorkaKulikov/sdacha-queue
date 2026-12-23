@@ -2,7 +2,8 @@
 """MCP server of the Sdacha Queue project: one address for questions.
 
 Resources — documents with an id and a version: the reglament in force, OpenSpec specs,
-the OpenAPI contract, AGENTS.md and the project skill.
+the OpenAPI contract, AGENTS.md, the project skill, the owner decisions, the state map,
+the glossary and the PRD.
 Tools — actions: a reglament search (the same BM25 as support uses), the reglament clauses
 quoted in an issue text, and the check_refs trace.
 
@@ -33,6 +34,23 @@ SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
+
+# The rest of the sources of truth. An agent that cannot tell a decision from an open question, or a
+# reglament rule from the nearest visible state, invents behaviour; so these are served too.
+EXTRA_DOCS = [
+    ("decisions://owner-decisions", ROOT / "docs" / "product" / "owner-decisions.md",
+     "Owner decisions and open questions",
+     "D-NN are decisions; Q-NN are open questions, not a basis for behaviour"),
+    ("map://states", ROOT / "design" / "state-map.md",
+     "State map: API response → component variant → text",
+     "One row per observable state; a response with no row is not rendered by a guess"),
+    ("glossary://product", ROOT / "docs" / "product" / "glossary.md",
+     "Glossary: one concept — one word",
+     "The identifiers the code, the API and the docs must use"),
+    ("prd://product", ROOT / "docs" / "product" / "PRD.md",
+     "Product requirements",
+     "Goals, the MVP boundary and the open questions"),
+]
 
 
 def contract_version() -> str:
@@ -84,6 +102,10 @@ def resources() -> list[dict]:
             "description": "How to change a booking or cancellation rule: input, what to change, checks",
             "mimeType": "text/markdown",
         })
+    for uri, path, name, description in EXTRA_DOCS:
+        if path.exists():
+            out.append({"uri": uri, "name": name, "description": description,
+                        "mimeType": "text/markdown"})
     return out
 
 
@@ -105,6 +127,9 @@ def read_resource(uri: str) -> tuple[str, str]:
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
         return SKILL.read_text(encoding="utf-8"), "text/markdown"
+    for extra_uri, path, _name, _description in EXTRA_DOCS:
+        if uri == extra_uri and path.exists():
+            return path.read_text(encoding="utf-8"), "text/markdown"
     raise KeyError(f"unknown resource: {uri}")
 
 

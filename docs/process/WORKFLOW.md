@@ -22,12 +22,15 @@ on its own.
    references exist, and adds AI questions to the author (the answer must match a JSON schema).
    Human: the author answers, the owner removes `needs-*` and takes the task into work.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
-   and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
-   in the PR.
+   and a spec delta. If the reglament in force has no clause and there is no `D-NN`, the task stays
+   blocked: `Q-NN` in `docs/product/owner-decisions.md` is not a substitute. Machine:
+   `openspec validate --strict`, `check_refs` (specs, pending changes, PRD, contract and the state
+   map). The reviewer approves it in the PR.
 3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
-   → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
-   `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
-   approves it.
+   → text») and `design/DESIGN.md` — the developer with a design agent. A new observable state gets
+   a new map row; do not reuse “Window cancelled” or the slot caption “Booking closed” for a
+   different API condition. Machine: `design` with `python3 design/check_contrast.py`; mockups and
+   the audit — `npm run shoot` by hand. The reviewer approves it.
 4. **Contract.** `api/openapi.yaml` and the bumped `info.version` — the developer with an agent.
    Machine: `redocly lint`, `pr_checks` (the contract only together with an OpenSpec change),
    `oasdiff breaking`. The reviewer approves it.
@@ -80,7 +83,9 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
 2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
    `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
-   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
+   cancellation rule, whether booking on a window is open, or a visible state, the agent reads the
+   skill `.skills/rule-change/SKILL.md` and `design/state-map.md`. If the reglament has no clause,
+   stop.
 3. Give the agent the task «tests from the scenarios first, show me the red run», then the
    implementation.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a

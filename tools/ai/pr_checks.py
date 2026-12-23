@@ -42,6 +42,8 @@ def main() -> int:
     contract = "api/openapi.yaml" in files
     spec_change = any(f.startswith("openspec/changes/") for f in files)
     generated = [f for f in files if f.startswith(GENERATED)]
+    view = "frontend/src/view.ts" in files
+    state_map = "design/state-map.md" in files
     errors, warnings, ok = [], [], []
 
     if contract and not spec_change:
@@ -58,6 +60,12 @@ def main() -> int:
     if generated and not contract:
         errors.append("Generated code changed without a contract change: " + ", ".join(f"`{g}`" for g in generated)
                       + ". Generated files are never edited by hand (AGENTS.md).")
+    if view and not state_map:
+        warnings.append("`frontend/src/view.ts` changed, but `design/state-map.md` did not: a new "
+                        "observable state needs a map row before the variant (AGENTS.md, "
+                        "state-map §7). If no state changed, say so in the PR description.")
+    elif view and state_map:
+        ok.append("The frontend variant and `design/state-map.md` changed together.")
 
     breaking = ""
     if a.breaking and Path(a.breaking).exists():

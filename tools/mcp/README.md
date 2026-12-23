@@ -12,6 +12,16 @@ by number). OpenSpec specs — `spec://windows`, `spec://booking`, `spec://atten
 `contract://openapi`, versioned from `info.version`. The repository rules for agents —
 `agents://AGENTS.md`, and the project skill «how to change a booking rule» — `skill://rule-change`.
 
+The rest of the sources of truth are served too, because an agent that cannot tell a decision from
+an open question, or a reglament rule from the nearest visible state, invents behaviour:
+
+- `decisions://owner-decisions` — `docs/product/owner-decisions.md`. `D-NN` are decisions; `Q-NN` are
+  **open questions**, not a basis for behaviour. A task that needs a `Q-NN` answer must stop.
+- `map://states` — `design/state-map.md`: one row per observable API state. A response with no row is
+  a defect of the map or of the contract, not a reason to improvise.
+- `glossary://product` — `docs/product/glossary.md`: one concept — one word.
+- `prd://product` — `docs/product/PRD.md`: goals, the MVP boundary and the open questions.
+
 ## Tools — `tools/call`
 
 `search_reglament` finds a reglament clause or a help article for a question; `tools/support/retrieve.py`
@@ -41,3 +51,7 @@ takes the single entry `python3 tools/mcp/server.py` from there.
   — only the quoted clauses make it into the context.
 - `resources/read {"uri": "reglament://REG-QUEUE-3"}` — the draft is not served: that is an error
   `unknown edition: reglament://REG-QUEUE-3 (the one in force is REG-QUEUE-2)`.
+- `resources/read {"uri": "decisions://owner-decisions"}` — the owner decisions **and** the open
+  questions; an agent can see that “booking closed on a window” is a `Q-NN`, not a rule.
+- `resources/read {"uri": "map://states"}` — the closed set of visible states; §7 names the states
+  the contract does not have yet, so that nobody bends a nearby variant.

@@ -117,7 +117,8 @@ header (course sign-in, D-12).
 ## 6. Out of MVP
 
 Waiting list (D-13), a separate reschedule operation, notifications (D-17), grades, real
-authorisation (D-12), multiple courses, delayed opening of booking.
+authorisation (D-12), multiple courses, delayed opening of booking. A temporary close of booking on
+a window is also not in the current MVP reglament; see §7 question 6.
 
 ## 7. Open questions
 

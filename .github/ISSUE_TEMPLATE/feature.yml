@@ -41,6 +41,12 @@ body:
       label: Expected in the contract
       description: Which operations, fields and error codes will appear or change. This is not a decision, but what the work will be checked against.
   - type: textarea
+    id: states
+    attributes:
+      label: Visible states
+      description: Which screen states the change adds or changes, and whether it reuses an existing state-map row or needs a new one. If a state has no row in `design/state-map.md` — it needs one before the code (AGENTS.md).
+      placeholder: "New window state «Booking closed» → new WindowHeader variant; do not reuse `cancelled`."
+  - type: textarea
     id: out
     attributes:
       label: Out of scope

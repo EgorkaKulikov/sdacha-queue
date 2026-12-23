@@ -137,3 +137,26 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. States the contract does not have (open questions)
+
+The rows below are **not** in this map and **not** in `api/openapi.yaml`. They are recorded here so
+that nobody invents a variant for them and so that a designer or an agent who meets them stops and
+asks, instead of bending the nearest existing state.
+
+The map is closed: a response with no row in sections 1–4 must not be rendered by a “best guess”.
+`Window.status` has exactly two values, `open` and `cancelled` (contract), and the slot caption
+“Booking closed” belongs to §1 (`taken = false`, `bookable = false`) — neither may carry a second
+meaning.
+
+- **Booking closed on a window (temporary, with a reason).** A teacher shows the window but its slots
+  cannot be booked; the reason is visible; after reopening the usual rules apply. REG-QUEUE-2 has no
+  clause for it, §2.4 (booking opens at publication) and §2.5 (cancelling a window) do not cover it.
+  Not the `WindowHeader` variant `cancelled`, not the slot variant `closed`. No API field, no variant,
+  no text yet. Open questions
+  [Q-01…Q-07](../docs/product/owner-decisions.md) — a contract change and a new row here are a
+  precondition, not part of the current work.
+
+If the contract gains this state, each visible part becomes a normal row: the `WindowHeader` gets its
+own variant and text, and the grid shows the reason instead of “Free”. Until then the designer does
+not draw it and the developer does not code it.

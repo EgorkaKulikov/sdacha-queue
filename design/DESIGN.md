@@ -43,7 +43,13 @@ label — so colour is not the only signal (WCAG 1.4.1):
 - **Taken** — `--surface-warm` with diagonal hatching, a soft outline, the label “Taken”.
 - **Yours** — `--accent-tint`, a 2 px ink outline, a check icon and the label “Yours: HW-3”.
 - **Booking closed (< 2 h)** — background fill, a dashed outline, a lock icon and the label “Booking
-  closed”.
+  closed”. This is a *slot* state (§1 of the map), never a window state: do not reuse it for a whole
+  window, and do not show it for a cancelled window.
+
+The window itself has only the variants `open` and `cancelled` (`Window.status`). A window-level
+“booking closed” does not exist in the contract; see state-map §7 and the open questions in
+[owner-decisions.md](../docs/product/owner-decisions.md). If such a state is ever added, it gets its
+own `WindowHeader` variant and its own text, not the slot label.
 
 Why `--warn` rather than `--danger` for refusals by a rule: "someone just took the slot", "you are
 already booked", "too late" are normal operation, not a failure. Red marks only a no-show, the

@@ -175,6 +175,21 @@ def test_mcp__ping_and_resource_list():
     assert {"contract://openapi", "reglament://REG-QUEUE-2", "skill://rule-change"} <= uris
 
 
+def test_mcp__serves_the_sources_of_truth_against_invented_behaviour():
+    server = _mcp_server()
+    listed = server.handle({"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
+    uris = {r["uri"] for r in listed["result"]["resources"]}
+    for uri in ("decisions://owner-decisions", "map://states", "glossary://product", "prd://product"):
+        assert uri in uris, uri
+    decisions = server.handle({"jsonrpc": "2.0", "id": 2, "method": "resources/read",
+                               "params": {"uri": "decisions://owner-decisions"}})["result"]
+    text = decisions["contents"][0]["text"]
+    assert "Q-01" in text and "Open questions" in text  # open questions are served as such
+    state_map = server.handle({"jsonrpc": "2.0", "id": 3, "method": "resources/read",
+                               "params": {"uri": "map://states"}})["result"]
+    assert "States the contract does not have" in state_map["contents"][0]["text"]
+
+
 def test_mcp__draft_reglament_and_foreign_protocol_version_are_rejected():
     server = _mcp_server()
     bad_uri = server.handle(

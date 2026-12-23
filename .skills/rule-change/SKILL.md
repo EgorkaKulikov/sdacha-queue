@@ -3,6 +3,8 @@ name: rule-change
 description: How to change a booking or cancellation rule in Sdacha Queue — from a REG-QUEUE-2 clause to code, contract and tests.
 triggers:
   - the task changes a booking, cancellation or attendance rule
+  - the task changes whether booking on a window is open (its availability)
+  - the task adds or changes a visible window or slot state
   - a threshold, refusal code or check order changes in backend/app/rules.py
   - a change to api/openapi.yaml that follows from a reglament clause
 checks:
@@ -22,13 +24,20 @@ checks:
 - The change spec in `openspec/changes/<id>/`: proposal, spec delta, tasks.
 - If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
   not allowed.
+- `Q-NN` items in `docs/product/owner-decisions.md` are open questions, not decisions: do not
+  implement them and do not cite them as a basis.
+- Temporary close of booking on a window is not in REG-QUEUE-2. Neither §2.4 (booking opens at
+  publication) nor §2.5 (cancelling a window) is a substitute for it.
 
 ## Change
 
 - `backend/app/rules.py` — pure rule functions, no database and no clock;
 - `backend/tests/test_boundaries.py` — threshold boundaries;
 - `api/openapi.yaml` — response shape, refusal code, contract version;
+- `design/state-map.md` — a new row when a new API condition becomes visible;
 - `frontend/src/view.ts` — a state row per `design/state-map.md`.
+- Do not reuse `Window.status = cancelled` or the slot variant `closed` / caption “Booking closed”
+  for a different meaning: the first is §2.5, the second is §3.4 (and other free-slot refusals).
 
 ## Do not change
 
@@ -51,13 +60,16 @@ checks:
 5. Put the threshold boundary in `backend/tests/test_boundaries.py`: three cases — a second before
    the threshold, exactly at it, a second after. Example: `LEAD_CASES = [(7201, 201), (7200, 201),
    (7199, 409)]`.
-6. If the visible slot state changes, fix the state row in `frontend/src/view.ts` per
-   `design/state-map.md`.
+6. If the visible slot or window state changes, add or fix the row in `design/state-map.md` first,
+   then `frontend/src/view.ts`. If the map has no row for the new response, stop.
 
 ## Never
 
 - Edit a test expectation to get a green run.
 - Change the reglament to fit the code.
 - Interpret a disputable rule yourself: stop and ask the owner.
+- Treat “close booking on a window” as “cancel window”, or reuse the slot caption “Booking closed”
+  for a window-level state.
+- Treat a `Q-NN` open question as a decision.
 - Hand-edit generated files.
 - Say «done» until every command in `checks` has passed.
