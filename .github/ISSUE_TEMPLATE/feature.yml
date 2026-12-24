@@ -20,8 +20,18 @@ body:
     id: reglament
     attributes:
       label: Reglament basis
-      description: The §N.M clauses the behaviour rests on. If there is no such rule — write «requires a reglament change» and propose the wording of the clause.
-      placeholder: "§3.2, §4.1  — or —  requires a reglament change: «3.6. …»"
+      description: The active-reglament §N.M clauses the behaviour rests on. If none covers it, write «requires an owner decision»; do not propose wording as an approved rule.
+      placeholder: "§3.2, §4.1  — or —  requires an owner decision (possibly a reglament change)"
+    validations:
+      required: true
+  - type: textarea
+    id: product-decisions
+    attributes:
+      label: Open product questions
+      description: List behaviour that still needs the product owner's answer (roles, transitions, effects on existing bookings, reason visibility/retention, boundaries). Write «None» only when the issue and its acceptance criteria are fully decided.
+      placeholder: |
+        - Who may reopen the window?
+        - What happens to bookings already made?
     validations:
       required: true
   - type: textarea

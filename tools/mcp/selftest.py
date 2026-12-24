@@ -48,6 +48,14 @@ def main() -> int:
     print(f"resources/read {uri}: {len(text)} chars")
     bad += 0 if len(text) > 1000 else 1
 
+    for i, resource_uri in enumerate(("product://owner-decisions", "product://prd",
+                                      "design://state-map"), start=10):
+        result = call(proc, {"jsonrpc": "2.0", "id": i, "method": "resources/read",
+                             "params": {"uri": resource_uri}})
+        ok = "result" in result and bool(result["result"]["contents"][0]["text"])
+        print(f"resources/read {resource_uri}: {'OK' if ok else 'ERROR'}")
+        bad += 0 if ok else 1
+
     tools = call(proc, {"jsonrpc": "2.0", "id": 4, "method": "tools/list"})["result"]["tools"]
     print(f"tools/list: {', '.join(t['name'] for t in tools)}")
 

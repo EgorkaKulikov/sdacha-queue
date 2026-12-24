@@ -33,6 +33,9 @@ SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
+OWNER_DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
+PRD = ROOT / "docs" / "product" / "PRD.md"
+STATE_MAP = ROOT / "design" / "state-map.md"
 
 
 def contract_version() -> str:
@@ -84,6 +87,16 @@ def resources() -> list[dict]:
             "description": "How to change a booking or cancellation rule: input, what to change, checks",
             "mimeType": "text/markdown",
         })
+    for uri, name, description, path in [
+        ("product://owner-decisions", "Product owner decisions",
+         "Approved product decisions; do not infer decisions from proposals or AI suggestions", OWNER_DECISIONS),
+        ("product://prd", "Product requirements document",
+         "MVP goals, roles, scenarios, requirements and scope", PRD),
+        ("design://state-map", "Design state map",
+         "API fields and error codes mapped to visible UI states", STATE_MAP),
+    ]:
+        if path.exists():
+            out.append({"uri": uri, "name": name, "description": description, "mimeType": "text/markdown"})
     return out
 
 
@@ -105,6 +118,12 @@ def read_resource(uri: str) -> tuple[str, str]:
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
         return SKILL.read_text(encoding="utf-8"), "text/markdown"
+    if uri == "product://owner-decisions" and OWNER_DECISIONS.exists():
+        return OWNER_DECISIONS.read_text(encoding="utf-8"), "text/markdown"
+    if uri == "product://prd" and PRD.exists():
+        return PRD.read_text(encoding="utf-8"), "text/markdown"
+    if uri == "design://state-map" and STATE_MAP.exists():
+        return STATE_MAP.read_text(encoding="utf-8"), "text/markdown"
     raise KeyError(f"unknown resource: {uri}")
 
 
@@ -227,6 +246,8 @@ def write(msg: dict) -> None:
 
 
 def main() -> int:
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     for line in sys.stdin:
         line = line.strip()
         if not line:

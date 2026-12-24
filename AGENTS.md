@@ -50,6 +50,12 @@ Run the app:
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
 
+If a requested behaviour is not covered by the active reglament or an existing owner decision, it is
+blocked on a product-owner answer. Record the question and its alternatives in the issue or proposal;
+do not choose an alternative, add a decision to `owner-decisions.md`, or write a normative spec delta
+as if it were approved. Continue only after the owner records the decision (and, where needed, updates
+the reglament).
+
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.

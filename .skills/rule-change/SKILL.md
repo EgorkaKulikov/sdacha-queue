@@ -20,8 +20,11 @@ checks:
 - A clause of the reglament edition in force (`docs/reglament/REG-QUEUE-2.md`, §N.M) or an owner
   decision D-NN from `docs/product/owner-decisions.md`.
 - The change spec in `openspec/changes/<id>/`: proposal, spec delta, tasks.
-- If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
-  not allowed.
+- If neither source settles a behaviour the change depends on, stop before writing its normative
+  spec delta, contract or code. Record the unresolved question and unselected options in the proposal
+  and ask the owner. Do not turn an option, an AI suggestion or an unapproved draft into a decision.
+- Continue only after the owner records the answer in `docs/product/owner-decisions.md` and, if the
+  answer changes a normative rule, approves the corresponding reglament change.
 
 ## Change
 
@@ -41,17 +44,21 @@ checks:
 
 1. Take the reglament edition in force by metadata (`status: active`, `effective_from`), not by the
    highest number: `REG-QUEUE-3` is a draft.
-2. Write a given → when → then scenario into the OpenSpec change and cite the reglament clause or
-   the D-NN.
-3. A new refusal code appeared — add it to the contract's `ErrorCode` with the clause it rests on.
-   Order of edits: spec → contract → code.
-4. Fix the rule in `backend/app/rules.py`. One function decides, and both the POST and the
+2. Check the relevant PRD and owner decisions as well as the active reglament. List material
+   unanswered questions in the proposal; get the owner's answer before writing scenarios that would
+   silently choose one of the alternatives.
+3. Write a given → when → then scenario into the OpenSpec change and cite the reglament clause or
+   approved D-NN.
+4. A new refusal code appeared — add it to the contract's `ErrorCode` with the clause or approved
+   decision it rests on.
+   Order of edits: approved spec → contract → code.
+5. Fix the rule in `backend/app/rules.py`. One function decides, and both the POST and the
    availability flags call it (see `booking_block`), so the flag in GET and the POST response never
    disagree at the same moment.
-5. Put the threshold boundary in `backend/tests/test_boundaries.py`: three cases — a second before
+6. Put the threshold boundary in `backend/tests/test_boundaries.py`: three cases — a second before
    the threshold, exactly at it, a second after. Example: `LEAD_CASES = [(7201, 201), (7200, 201),
    (7199, 409)]`.
-6. If the visible slot state changes, fix the state row in `frontend/src/view.ts` per
+7. If the visible slot state changes, fix the state row in `frontend/src/view.ts` per
    `design/state-map.md`.
 
 ## Never

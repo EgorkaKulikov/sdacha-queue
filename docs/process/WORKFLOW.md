@@ -21,11 +21,20 @@ on its own.
    `issue-triage` adds labels, checks whether "Given/When/Then" is present and whether the §N.M
    references exist, and adds AI questions to the author (the answer must match a JSON schema).
    Human: the author answers, the owner removes `needs-*` and takes the task into work.
+   A feature with no applicable active-reglament clause or approved owner decision stays blocked
+   until the owner answers the product question. Record the answer in `docs/product/owner-decisions.md`
+   and update the reglament if the decision changes a normative rule. AI triage questions and suggested
+   options are not owner approval.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
-   and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
-   in the PR.
-3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
-   → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
+   and a spec delta. Do not write a behavioural requirement or start contract/code work while a
+   product decision it depends on is open: keep alternatives explicitly unselected in the proposal
+   and leave the change blocked. Machine: `openspec validate --strict`, `check_refs`. The reviewer
+   checks the cited authority and that required owner decisions are recorded before approving it.
+3. **Design.** After the behaviour is agreed, `design/screens/<screen>.html`, `design/state-map.md`
+   («API field → component variant → text») and `design/DESIGN.md` — the developer with a design
+   agent. The map must distinguish every user-visible state and point to a contract field or error
+   code; if it cannot, stop for a product/contract decision rather than reusing a nearby state.
+   Machine: `design` with
    `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
    approves it.
 4. **Contract.** `api/openapi.yaml` and the bumped `info.version` — the developer with an agent.
@@ -60,6 +69,10 @@ on its own.
 6. **A quote is not taken on trust.** A review point is published only if its quote is verbatim in
    the model's input. If the context had to be truncated, the comment says so; the diff sits at the
    start of the context and is truncated last.
+   For behaviour changes, the developer must also give the coding agent the relevant PRD section,
+   owner decisions, active-reglament clauses, affected OpenSpec specs, API contract and design state
+   map. `tools/ai/context.py` and MCP are scoped aids, not proof that all those product/design sources
+   were included; reviewers check them directly when the change crosses those layers.
 7. **A PR from a fork into the source repository** gets no secrets and no right to comment: the AI
    step will be "skipped" and no comment will appear. Students open PRs inside their own fork. We
    do not use `pull_request_target` with a checkout of the PR head: it hands secrets to foreign
@@ -79,8 +92,10 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
 2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
-   `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
-   cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
+   `proposal.md` yourself — it is cheaper than reading code. Resolve and record any open product
+   decision before approving a spec delta. Give the agent the relevant PRD, owner decisions, active
+   reglament, existing specs, contract and design state map; if the task changes a booking or
+   cancellation rule, it also reads `.skills/rule-change/SKILL.md`.
 3. Give the agent the task «tests from the scenarios first, show me the red run», then the
    implementation.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a

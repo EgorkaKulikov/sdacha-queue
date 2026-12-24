@@ -9,8 +9,10 @@ Standard library Python only, no network, no keys.
 
 The reglament in force — `reglament://REG-QUEUE-2` (the edition is picked by `status: active`, not
 by number). OpenSpec specs — `spec://windows`, `spec://booking`, `spec://attendance`. The contract —
-`contract://openapi`, versioned from `info.version`. The repository rules for agents —
-`agents://AGENTS.md`, and the project skill «how to change a booking rule» — `skill://rule-change`.
+`contract://openapi`, versioned from `info.version`. Product context — `product://prd` and
+`product://owner-decisions`; the design mapping — `design://state-map`. The repository rules for
+agents — `agents://AGENTS.md`, and the project skill «how to change a booking rule» —
+`skill://rule-change`.
 
 ## Tools — `tools/call`
 
@@ -35,6 +37,9 @@ takes the single entry `python3 tools/mcp/server.py` from there.
 ## Things to try by hand
 
 - `resources/read {"uri": "spec://windows"}` — what the server hands an agent about windows and slots.
+- `resources/read {"uri": "product://owner-decisions"}` — owner-approved decisions; a proposal or
+  AI suggestion is not one.
+- `resources/read {"uri": "design://state-map"}` — the contract-to-visible-state mapping.
 - `tools/call {"name": "search_reglament", "arguments": {"query": "book at least 2 hours before the slot"}}`
   — the search returns clause `REG-QUEUE-2 §3.4`, not a paraphrase in its own words.
 - `tools/call {"name": "task_context", "arguments": {"issue_text": "Booking right — §3.3–3.5"}}`
