@@ -67,6 +67,20 @@ def main() -> int:
         print(f"tools/call {name}: {len(out)} chars")
         print("  " + out.strip().splitlines()[0][:110])
 
+    for i, (issue, expected, excluded) in enumerate([
+        ("Teacher booking — D-21", ("D-21.", "TOO_LATE"), ("D-20.", "Q1")),
+        ("Window restrictions — §3.3–3.5, D-02", ("3.3.", "3.4.", "3.5.", "D-02."),
+         ("3.2.", "D-03.")),
+        ("Unapproved decision D-999", ("D-999: no approved decision found",), ("D-21.",)),
+    ], start=10):
+        ans = call(proc, {"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                          "params": {"name": "task_context", "arguments": {"issue_text": issue}}})
+        out = ans.get("result", {}).get("content", [{}])[0].get("text", "")
+        passed = (not ans.get("result", {}).get("isError", True)
+                  and all(t in out for t in expected) and not any(t in out for t in excluded))
+        print(f"task_context {issue}: {'OK' if passed else 'FAIL'}")
+        bad += not passed
+
     unknown = call(proc, {"jsonrpc": "2.0", "id": 9, "method": "resources/read",
                           "params": {"uri": "reglament://REG-QUEUE-3"}})
     print(f"resources/read reglament://REG-QUEUE-3: error {unknown['error']['code']} — "

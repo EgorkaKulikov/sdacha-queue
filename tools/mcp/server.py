@@ -3,7 +3,7 @@
 
 Resources — documents with an id and a version: the reglament in force, OpenSpec specs,
 the OpenAPI contract, AGENTS.md and the project skill.
-Tools — actions: a reglament search (the same BM25 as support uses), the reglament clauses
+Tools — actions: a reglament search (the same BM25 as support uses), the reglament clauses and owner decisions
 quoted in an issue text, and the check_refs trace.
 
 The server computes nothing of its own: it exposes what the repository already has.
@@ -124,8 +124,8 @@ TOOLS = [
     },
     {
         "name": "task_context",
-        "description": "The reglament clauses an issue text references: quoted ones only, "
-                       "not the whole reglament.",
+        "description": "The active reglament clauses and approved owner decisions an issue "
+                       "text references: quoted ones only.",
         "inputSchema": {
             "type": "object",
             "properties": {"issue_text": {"type": "string", "description": "The whole issue text"}},
@@ -158,9 +158,13 @@ def call_tool(name: str, args: dict) -> str:
 
         text = str(args.get("issue_text", ""))
         points = ai_context.cited_points(text)
-        if not points:
-            return "The text has no §N.M or D-NN references: name a reglament clause."
-        return ai_context.reg_excerpt(points)
+        decisions = ai_context.cited_decisions(text)
+        if not points and not decisions:
+            return "The text has no §N.M or D-NN references: name the normative basis or ask the owner."
+        parts = [ai_context.reg_excerpt(points)] if points else []
+        if decisions:
+            parts.append(ai_context.decision_excerpt(decisions))
+        return "\n".join(parts)
 
     if name == "check_refs":
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "check_refs.py")],

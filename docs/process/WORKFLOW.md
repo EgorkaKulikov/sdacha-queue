@@ -86,3 +86,28 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a
    rule to `AGENTS.md` in the same PR.
 5. In the PR, answer every AI review remark: «fixed», or «wrong, because…».
+
+## Readiness gate for a new business state or rule
+
+At issue/specification time, the developer and owner must explicitly review:
+
+- Normative basis: active regulation and approved D-NN; pending proposals and mockups are context
+  only. List open questions with an owner and leave implementation blocked while material answers
+  are missing. Record the approved decision and update the regulation when necessary.
+- Impact inventory: current and pending OpenSpec changes, API operations/schemas/error codes,
+  server rules and persistence, state map and both affected screens, help and tests. Mark each
+  as changed or not affected (with a reason); do not silently include unrelated proposals.
+- Trace each acceptance scenario (success, role refusal, overlapping restrictions, state transitions,
+  stale/concurrent requests) to the spec requirement, API response, state-map row if visible, and
+  planned test. Design uses actual contract data, not a fictional field or derived client permission.
+- Before implementation: owner approves the rule; reviewer approves the spec/design/contract and
+  the test plan. Split tasks in order: decisions → scenario deltas → design/contract → red tests →
+  implementation → integration and UI checks → help and review. Do not mark planned tests as run.
+- In the PR, attach the trace and review the state map against the contract and visible mockups:
+  contrast/token/structure checks do not prove semantic agreement. Include a negative test or
+  mutation for each critical restriction. For workflow-only work, report which checks ran, which
+  could not run, and verify that production files and the current contract were untouched.
+
+For temporary window booking closure, begin with the pending questions in
+`docs/product/owner-decisions.md` and the draft coverage notes in `design/state-map.md`.
+The two pending cancellation-related changes are not part of this feature.

@@ -57,3 +57,31 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+## Pending owner questions — temporary booking closure (homework)
+
+These questions are **not approved D-NN decisions** and must not be used as normative references.
+The homework establishes the following scope: a teacher closes/reopens booking for one window,
+provides a reason on closure, the student sees the window and reason but cannot self-book during
+closure; reopening restores normal eligibility, not unconditional booking. The window is not
+cancelled. Bulk changes, notifications, approvals and moving bookings are out of scope.
+
+The current active reglament §2.4–2.5 and decisions D-02, D-07, D-08, D-10, D-11, D-21 do not
+settle the following. Record answers in approved decisions and, where required, an approved
+reglament change before writing normative spec deltas.
+
+- **Q1 (blocker):** What happens to bookings already present when booking closes? Can students
+  cancel them and hosts mark attendance under the existing rules, including after closure?
+  Never assume cancellation just because `cancelWindow` currently cancels bookings.
+- **Q2 (blocker):** Can a teacher still book a student during closure? Does the teacher-only
+  control apply across all windows, including windows hosted by another person? What about assistants?
+- **Q3 (blocker):** Can already started or cancelled windows be closed/reopened? For repeated
+  close/reopen requests, should the server reject or accept them without a change?
+- **Q4 (blocker):** Which booking refusal wins when closure overlaps with taken, no-show-limit,
+  too-late or other restrictions? The window indicator must be observable independently of slot
+  refusal precedence. How should in-flight booking and closure requests be ordered?
+- **Q5 (blocker):** Which reason validation, size limit, replacement/retention after reopening and
+  visibility rules apply? The student must see the reason while closed. Do not equate this reason
+  with the separate unresolved cancellation-reason proposal.
+
+All five questions remain open at the audit stage. No answer is inferred from this section.

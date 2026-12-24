@@ -29,6 +29,9 @@ jobs:
           set -o pipefail
           { echo '### check_refs'; echo '```'; python3 tools/check_refs.py 2>&1; echo '```'; } | tee refs.md
 
+      - name: Agent context regression checks
+        run: python3 tools/mcp/selftest.py
+
       - name: Breaking contract changes (oasdiff)
         run: |
           git show "origin/${{ github.base_ref }}:api/openapi.yaml" > base-openapi.yaml
