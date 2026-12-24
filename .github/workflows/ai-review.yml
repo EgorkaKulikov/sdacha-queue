@@ -21,6 +21,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+
+      - name: Validate OpenSpec changes
+        run: npx -y @fission-ai/openspec@2.2.0 validate --all --strict
+
+      - name: Lint OpenAPI contract
+        run: npx -y @redocly/cli@2.85.0 lint api/openapi.yaml
 
       - name: Trace reglament → specs → contract
         id: refs

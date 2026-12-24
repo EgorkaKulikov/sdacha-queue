@@ -16,12 +16,12 @@ body:
       placeholder: As a student I want …, so that …
     validations:
       required: true
-  - type: textarea
-    id: reglament
+      - type: textarea
+    id: basis
     attributes:
-      label: Reglament basis
-      description: The §N.M clauses the behaviour rests on. If there is no such rule — write «requires a reglament change» and propose the wording of the clause.
-      placeholder: "§3.2, §4.1  — or —  requires a reglament change: «3.6. …»"
+      label: Approved product basis
+      description: Cite an applicable active-reglament clause (§N.M) or an approved owner decision (D-NN). If neither answers the behaviour, write «owner decision required» and list the unanswered product questions. Do not invent a clause or present a proposal as an approved rule.
+      placeholder: "§3.4 / D-21 — or — owner decision required: who may reopen the window?"
     validations:
       required: true
   - type: textarea
@@ -40,6 +40,12 @@ body:
     attributes:
       label: Expected in the contract
       description: Which operations, fields and error codes will appear or change. This is not a decision, but what the work will be checked against.
+  - type: textarea
+    id: states
+    attributes:
+      label: Visible states
+      description: If the screen changes, name the new state and how it differs from «Window cancelled», slot «Booking closed», a taken slot, and other booking refusals. If the reglament has no clause, write «requires a reglament change».
+      placeholder: New window state … differs from …
   - type: textarea
     id: out
     attributes:

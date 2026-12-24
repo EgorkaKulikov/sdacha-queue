@@ -8,8 +8,9 @@ template wording are recognised.
 Rules:
 * a feature (the enhancement label or a «[feature]» title) must have an Acceptance criteria
   section with at least one «Given … When … Then …» scenario;
-* a feature references a reglament clause (§N.M) or explicitly says «requires a reglament change»;
-* §N.M references are checked against the edition in force;
+* its product basis is an active reglament clause (§N.M) or an approved owner decision (D-NN);
+  missing authority or an explicitly pending owner decision blocks the feature;
+* reglament and owner-decision references are checked against their approved sources;
 * a bug must have Steps and Expected / Actual sections.
 """
 from __future__ import annotations
@@ -24,9 +25,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text, points as reg_points  # noqa: E402
 
+OWNER_DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
+
 
 def points() -> set[str]:
     return {p for p in reg_points(active_text()[1]) if "." in p}
+
+
+def decision_ids() -> set[str]:
+    text = OWNER_DECISIONS.read_text(encoding="utf-8")
+    return set(re.findall(r"^\s*-\s+\*\*(D-\d+)\.", text, re.M))
 
 
 def main() -> None:
@@ -57,20 +65,38 @@ def main() -> None:
             notes.append("No acceptance criteria in the «Given … When … Then …» form — the task cannot be verified.")
             add.add("needs-acceptance-criteria")
         refs = re.findall(r"§\s?(\d+\.\d+)", body)
+        decision_refs = re.findall(r"\bD-\d+\b", body)
+        approved_decisions = decision_ids()
         low = body.lower()
         proposes_change = ("requires a reglament change" in low
                            or "requires a regulation change" in low)
+        owner_pending = bool(re.search(r"\bowner decision required\b", body, re.IGNORECASE))
         bad = [r for r in refs if r not in points()]
         if bad and not proposes_change:
             notes.append("References to missing reglament clauses: " + ", ".join(f"§{r}" for r in bad))
+            add.add("needs-owner-decision")
         elif bad:
             # The issue proposes a new clause — a missing number is expected, not the author's error.
             notes.append("Proposed clauses (absent from the edition in force): " + ", ".join(f"§{r}" for r in bad)
                          + ". An owner decision is needed.")
-        if not refs and not proposes_change:
-            notes.append("No reference to a reglament clause and no «requires a reglament change» mark.")
+            add.add("needs-owner-decision")
+        unknown_decisions = sorted(set(decision_refs) - approved_decisions)
+        if unknown_decisions:
+            notes.append("References to missing or unapproved owner decisions: " + ", ".join(unknown_decisions))
+            add.add("needs-owner-decision")
+        if owner_pending:
+            notes.append("An owner decision is explicitly pending; keep the issue blocked until the owner records it.")
+            add.add("needs-owner-decision")
+        has_approved_basis = bool(set(refs) - set(bad)) or bool(set(decision_refs) & approved_decisions)
+        if (not has_approved_basis and not owner_pending and not proposes_change
+                and not refs and not decision_refs):
+            notes.append("No active reglament clause or approved D-NN is cited. Ask the owner to resolve the product rule.")
+            add.add("needs-owner-decision")
         if proposes_change:
             add.add("needs-reglament-change")
+            add.add("needs-owner-decision")
+            if not bad and not owner_pending:
+                notes.append("A reglament amendment is proposed; the owner must approve the rule before work starts.")
     elif kind == "bug":
         add.add("bug")
         for section in ("Steps", "Expected", "Actual"):
@@ -81,8 +107,9 @@ def main() -> None:
     else:
         notes.append("The issue was not created from a template: choose feature, bug or question.")
         add.add("needs-template")
-    # «Ready for review» — only when there are no notes and no owner decision on the reglament is pending.
-    if not notes and kind == "feature" and "needs-reglament-change" not in add:
+    # «Ready for review» — only when the issue is verifiable and no product-owner decision is pending.
+    if (not notes and kind == "feature" and "needs-reglament-change" not in add
+            and "needs-owner-decision" not in add):
         add.add("ready-for-review")
     Path(a.out).write_text(json.dumps({"kind": kind, "add_labels": sorted(add), "notes": notes},
                                       ensure_ascii=False, indent=1), encoding="utf-8")
