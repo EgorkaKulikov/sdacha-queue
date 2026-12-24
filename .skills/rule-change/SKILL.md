@@ -21,7 +21,8 @@ checks:
   decision D-NN from `docs/product/owner-decisions.md`.
 - The change spec in `openspec/changes/<id>/`: proposal, spec delta, tasks.
 - If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
-  not allowed.
+  not allowed. Read the relevant approved owner decisions, pending changes and the state map as part
+  of the readiness gate in `docs/process/WORKFLOW.md`. A pending question or proposal is not a D-NN.
 
 ## Change
 
@@ -51,8 +52,13 @@ checks:
 5. Put the threshold boundary in `backend/tests/test_boundaries.py`: three cases — a second before
    the threshold, exactly at it, a second after. Example: `LEAD_CASES = [(7201, 201), (7200, 201),
    (7199, 409)]`.
-6. If the visible slot state changes, fix the state row in `frontend/src/view.ts` per
-   `design/state-map.md`.
+6. If a visible window or slot state changes, agree on the `design/state-map.md` rows, API fields,
+   precedence, actions and errors before touching `frontend/src/view.ts`. Check the student and
+   teacher schedule surfaces; do not use a generic `bookable = false` as a window status.
+7. For a state transition, plan tests of both GET flags and direct POST, roles, existing bookings,
+   reopening under ordinary eligibility, stale selection and concurrent requests. Use the server's
+   shared rule and transaction; document the approved ordering of simultaneous operations. Keep
+   existing cancellation behaviour and other restrictions covered by regression tests.
 
 ## Never
 

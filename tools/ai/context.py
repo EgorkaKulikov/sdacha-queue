@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Context for an AI step: only what the task needs, not the whole repository.
 
-review      — the PR diff + AGENTS.md + affected specs + quoted reglament clauses
+review      — the PR diff + AGENTS.md + affected specs + quoted reglament clauses and decisions
               + the report of deterministic checks
 docs-drift  — README/AGENTS + user documentation + contract codes and paths + the reglament
 release     — the list of commits and PRs between tags + the checks report
@@ -21,8 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text  # noqa: E402
+from tools.check_refs import cited  # noqa: E402
 
-SECTION_RE = re.compile(r"§\s?(\d+)(?:\.(\d+))?")
+DECISION_RE = re.compile(r"\bD-\d+\b")
 
 
 def sh(*cmd: str) -> str:
@@ -49,11 +50,27 @@ def reg_points(text: str) -> dict[str, str]:
 
 
 def cited_points(*texts: str) -> list[str]:
-    out = set()
-    for t in texts:
-        for sec, pt in SECTION_RE.findall(t):
-            out.add(f"{sec}.{pt}" if pt else sec)
+    out = set().union(*(cited(t) for t in texts))
     return sorted(out, key=lambda s: [int(x) for x in s.split(".")])
+
+
+def cited_decisions(*texts: str) -> list[str]:
+    return sorted({ref for text in texts for ref in DECISION_RE.findall(text)})
+
+
+def decision_excerpt(refs: list[str]) -> str:
+    """Quote only approved numbered decisions, never pending questions or proposals."""
+    text = (ROOT / "docs/product/owner-decisions.md").read_text(encoding="utf-8")
+    records: dict[str, str] = {}
+    for match in re.finditer(
+        r"^- \*\*(D-\d+)\..*?(?=^- \*\*D-\d+\.|^## |\Z)",
+        text, re.M | re.S,
+    ):
+        records[match.group(1)] = match.group(0).strip()
+    lines = [records.get(ref, f"{ref}: no approved decision found; ask the owner.") for ref in refs]
+    if not lines:
+        return ""
+    return "## Approved owner decisions — quoted references only\n\n" + "\n\n".join(lines) + "\n"
 
 
 def reg_excerpt(points: list[str]) -> str:
@@ -99,7 +116,8 @@ def review(base: str, head: str, checks: str | None) -> str:
     # The diff goes right after the checks: llm_step trims the context from the end, and the specs
     # are cheaper to lose than the subject of the review. Found by the AI review of PR #3.
     parts += [block("Diff (generated and lock files excluded)", diff, "diff"),
-              reg_excerpt(cited_points(diff, spec_text)), spec_text]
+              reg_excerpt(cited_points(diff, spec_text)),
+              decision_excerpt(cited_decisions(diff, spec_text)), spec_text]
     return "\n".join(p for p in parts if p)
 
 

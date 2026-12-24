@@ -12,6 +12,13 @@
 - Contract `api/openapi.yaml`: <!-- fields, codes, version; «unchanged» -->
 - Generated code regenerated: <!-- backend/scripts/gen.sh, the frontend client -->
 
+## Readiness (new states or rules)
+
+- Approved normative basis and unresolved questions (or not applicable):
+- Impact and trace: scenario → spec → API → state-map row (if visible) → test:
+- Pending changes checked; unrelated work excluded:
+- Owner/reviewer approval before implementation; workflow-only audit contains no production change:
+
 ## How it was verified
 
 - [ ] `python3 tools/check_refs.py`

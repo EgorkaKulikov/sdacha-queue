@@ -137,3 +137,24 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. Draft coverage: temporary closure of window booking (not current contract)
+
+This is a pre-implementation design checklist, not a new mapping for current responses. The
+approved owner answers in `docs/product/owner-decisions.md` and the accepted OpenSpec delta must
+precede the actual contract fields and component rows. Do not use the draft to generate code yet.
+
+| Observable case | Required design distinction / action |
+| --- | --- |
+| Window booking temporarily closed | Separate window-header indication “Booking closed”, readable teacher reason; window remains listed. Disable student selection/booking, never render as cancelled. The chosen API representation must independently convey the window's closure and reason. |
+| Window cancelled | Existing cancelled variant; not a reopen-booking action. |
+| Taken / own slot | Retain occupancy/ownership as distinct information; how existing bookings behave awaits Q1. |
+| Free slot blocked by time / no-show / other rule | Explain its own refusal, not temporary window closure; check `blockReason`, not only `bookable`. |
+| Previously selected slot while window closes | On server refusal, reload state and do not submit an obsolete selection; use the eventual approved refusal code and reason. |
+| Teacher day schedule | Select one window; visible close action with reason input, reopen action only where allowed; present current state and errors from the server. |
+| Reopened window | Remove the temporary-closure indicator; use server availability and ordinary refusal rules (never automatically enable taken/late slots). |
+
+During design review fill in actual API references, reason validation and approved role/transition
+precedence. Verify the header, slot labels, teacher actions and refusal recovery on desktop and
+mobile, using text/icons in addition to colour. Check existing cancellation mockups separately;
+the unresolved `keep-window-cancel-reason` proposal is not authority for this new reason.

@@ -17,6 +17,7 @@ Before you say it is done, run all of these — they must pass with no errors:
 
 ```sh
 python3 tools/check_refs.py                                  # reglament → specs → contract
+python3 tools/mcp/selftest.py                                # agent context and references
 npx -y @fission-ai/openspec@2.2.0 validate --all --strict    # spec structure
 npx -y @redocly/cli@2.85.0 lint api/openapi.yaml             # API contract
 (cd backend && uv run pytest -q && uv run ruff check . && uv run ruff format --check .)
@@ -49,6 +50,13 @@ Run the app:
 
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
+
+Before planning a new rule or window state, read the approved owner decisions, the affected
+current specs **and** pending OpenSpec changes, the relevant API schemas/operations and
+`design/state-map.md`. A draft or mockup is not an approved rule. If the owner has not resolved
+a material question, record it as an open question (not a D-NN) and stop implementation. Use the
+readiness gate in `docs/process/WORKFLOW.md`. A workflow-only audit may document proposed states
+and checks but must not edit the active reglament, current behaviour, contract or application code.
 
 ## Rules
 
