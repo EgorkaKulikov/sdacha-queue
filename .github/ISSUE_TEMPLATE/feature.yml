@@ -36,6 +36,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: product-questions
+    attributes:
+      label: Product questions and state transitions
+      description: Record known answers with their D-NN references. List unresolved questions instead of guessing, including effects on existing records, reopening, who sees the state/reason, and which refusal takes precedence.
+      placeholder: |
+        Decided (D-NN): …
+        Unresolved for owner: …
+  - type: textarea
     id: contract
     attributes:
       label: Expected in the contract

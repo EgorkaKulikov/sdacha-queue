@@ -17,22 +17,38 @@ on its own.
 
 ## The path of a task
 
-1. **Issue.** The author files an issue using the `feature`, `bug` or `question` template. Machine:
+1. **Issue and decision gate.** The author files an issue using the `feature`, `bug` or `question` template. Machine:
    `issue-triage` adds labels, checks whether "Given/When/Then" is present and whether the §N.M
    references exist, and adds AI questions to the author (the answer must match a JSON schema).
-   Human: the author answers, the owner removes `needs-*` and takes the task into work.
+   Human: the author answers, and the owner removes `needs-*` and takes the task into work. Before
+   specification, compare the issue with the active reglament, PRD, owner decisions, OpenSpec and
+   state map. Resolve any question that changes observable behaviour with an owner decision D-NN;
+   keep the issue blocked if the owner has not answered. In particular, record state transitions,
+   effects on existing records, visibility/reason data and refusal precedence. AI triage questions
+   are prompts for clarification, not product decisions.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
    and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
-   in the PR.
+   in the PR. Each task records its ID, spec/acceptance references, dependencies, owner, allowed and
+   forbidden paths, and verification commands. Keep one vertical slice and one integration owner;
+   parallel agents must use separate branches or worktrees, and shared contract or schema edits must
+   have a single named owner. Report a blocker instead of widening scope to work around it.
 3. **Design.** `design/screens/<screen>.html`, `design/state-map.md` («API field → component variant
-   → text») and `design/DESIGN.md` — the developer with a design agent. Machine: `design` with
+   → text») and `design/DESIGN.md` — the developer with a design agent. For every new visible state,
+   map its source API fields, text, action, accessibility treatment and distinction from adjacent
+   states; include it in the screen or component mockup. Machine: `design` with
    `python3 design/check_contrast.py`; mockups and the audit — `npm run shoot` by hand. The reviewer
    approves it.
 4. **Contract.** `api/openapi.yaml` and the bumped `info.version` — the developer with an agent.
    Machine: `redocly lint`, `pr_checks` (the contract only together with an OpenSpec change),
    `oasdiff breaking`. The reviewer approves it.
 5. **Code.** Backend and frontend, generated models and the client; the agent under supervision.
-   Machine: generation with no diff, ruff, tsc, eslint, pytest, schemathesis, e2e. The reviewer
+   Derive test expectations from the approved scenarios before implementation and have a reviewer
+   who did not author the implementation inspect the cases, including negative and boundary cases.
+   Removing a scenario or weakening an expectation requires a cited product decision or a defect in
+   the test itself, reviewed by a human. Machine: generation with no diff, ruff, tsc, eslint, pytest,
+   schemathesis, e2e. For a booking
+   availability change, scenarios must compare GET availability flags with POST outcomes and cover
+   relevant refusal precedence and transitions (including reopen where applicable). The reviewer
    approves it.
 6. **PR.** The developer writes the description per `.github/pull_request_template.md`. Machine:
    `ai-review` — deterministic checks and an AI draft review in one comment. **The reviewer
@@ -79,7 +95,9 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 
 1. Take an issue labelled `ready-for-review` and read the acceptance criteria.
 2. Ask the agent to draft `openspec/changes/<id>/` from the issue and the regulations; read
-   `proposal.md` yourself — it is cheaper than reading code. If the task changes a booking or
+   `proposal.md` yourself — it is cheaper than reading code. First check whether the issue has
+   unanswered product questions; send those to the owner rather than filling gaps in the proposal.
+   If the task changes a booking or
    cancellation rule, the agent reads the skill `.skills/rule-change/SKILL.md`.
 3. Give the agent the task «tests from the scenarios first, show me the red run», then the
    implementation.

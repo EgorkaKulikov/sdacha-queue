@@ -91,6 +91,10 @@ def review(base: str, head: str, checks: str | None) -> str:
     parts = [
         "# PR review context",
         block("Repository rules (AGENTS.md)", (ROOT / "AGENTS.md").read_text(encoding="utf-8"), "md"),
+        block("Product owner decisions (D-NN)",
+              (ROOT / "docs" / "product" / "owner-decisions.md").read_text(encoding="utf-8"), "md"),
+        block("Design state map (API → visible state)",
+              (ROOT / "design" / "state-map.md").read_text(encoding="utf-8"), "md"),
         block("Commits", log or "(none)"),
         block("Changed files", "\n".join(files) or "(none)"),
     ]

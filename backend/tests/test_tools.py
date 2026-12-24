@@ -172,7 +172,18 @@ def test_mcp__ping_and_resource_list():
     assert server.handle({"jsonrpc": "2.0", "id": 1, "method": "ping"})["result"] == {}
     listed = server.handle({"jsonrpc": "2.0", "id": 2, "method": "resources/list"})
     uris = {r["uri"] for r in listed["result"]["resources"]}
-    assert {"contract://openapi", "reglament://REG-QUEUE-2", "skill://rule-change"} <= uris
+    assert {
+        "contract://openapi",
+        "reglament://REG-QUEUE-2",
+        "skill://rule-change",
+        "decisions://owner",
+        "design://state-map",
+    } <= uris
+    for uri, marker in (("decisions://owner", "D-21"), ("design://state-map", "Window.status")):
+        response = server.handle(
+            {"jsonrpc": "2.0", "id": 3, "method": "resources/read", "params": {"uri": uri}}
+        )
+        assert marker in response["result"]["contents"][0]["text"]
 
 
 def test_mcp__draft_reglament_and_foreign_protocol_version_are_rejected():

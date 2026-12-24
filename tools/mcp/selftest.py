@@ -38,8 +38,23 @@ def main() -> int:
 
     res = call(proc, {"jsonrpc": "2.0", "id": 2, "method": "resources/list"})["result"]["resources"]
     print(f"resources/list: {len(res)}")
+    uris = {r["uri"] for r in res}
+    required = {"decisions://owner", "design://state-map"}
+    if not required <= uris:
+        print("  missing resources: " + ", ".join(sorted(required - uris)))
+        bad += 1
     for r in res:
         print(f"  - {r['uri']:<22} {r['name']}")
+
+    for i, uri in enumerate(sorted(required), start=10):
+        resource = call(proc, {"jsonrpc": "2.0", "id": i, "method": "resources/read",
+                               "params": {"uri": uri}})
+        contents = resource.get("result", {}).get("contents", [])
+        if not contents or len(contents[0].get("text", "")) < 100:
+            print(f"resources/read {uri}: missing or empty")
+            bad += 1
+        else:
+            print(f"resources/read {uri}: {len(contents[0]['text'])} chars")
 
     uri = "contract://openapi"
     read = call(proc, {"jsonrpc": "2.0", "id": 3, "method": "resources/read",

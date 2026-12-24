@@ -50,6 +50,20 @@ Run the app:
 Changing behaviour: spec change first, then the contract, then the code. If sources disagree, do not
 pick one yourself — stop and describe the discrepancy in the issue or PR.
 
+Before drafting a behaviour change, compare the issue with the active reglament, PRD, owner
+decisions, current OpenSpec and design state map. List any product questions that affect observable
+behaviour (including existing records, lifecycle transitions, visibility, reason text and refusal
+precedence) in the issue. Do not write a requirement, API field or UI state for an unanswered
+question: request an owner decision and record it as D-NN first. An exception in an issue label does
+not make unresolved product rules safe to infer.
+
+For a new or changed visible state, update the OpenSpec scenarios and `design/state-map.md` together
+with the contract proposal. Cover how it differs from existing states, its text/action, and the
+server-provided availability flag and block reason. For booking-rule changes, include both the
+availability response and the booking operation in acceptance scenarios, including precedence when
+more than one refusal condition applies. Keep implementation blocked until the owner decisions and
+the spec/design/contract mapping agree.
+
 ## Rules
 
 - Do not change API response shapes without updating `api/openapi.yaml` in the same PR.

@@ -10,7 +10,8 @@ Standard library Python only, no network, no keys.
 The reglament in force — `reglament://REG-QUEUE-2` (the edition is picked by `status: active`, not
 by number). OpenSpec specs — `spec://windows`, `spec://booking`, `spec://attendance`. The contract —
 `contract://openapi`, versioned from `info.version`. The repository rules for agents —
-`agents://AGENTS.md`, and the project skill «how to change a booking rule» — `skill://rule-change`.
+`agents://AGENTS.md`; owner decisions — `decisions://owner`; visible state mappings —
+`design://state-map`. The project skill «how to change a booking rule» — `skill://rule-change`.
 
 ## Tools — `tools/call`
 
