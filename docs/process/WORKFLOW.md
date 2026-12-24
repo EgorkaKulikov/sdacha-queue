@@ -17,10 +17,11 @@ on its own.
 
 ## The path of a task
 
-1. **Issue.** The author files an issue using the `feature`, `bug` or `question` template. Machine:
-   `issue-triage` adds labels, checks whether "Given/When/Then" is present and whether the §N.M
-   references exist, and adds AI questions to the author (the answer must match a JSON schema).
-   Human: the author answers, the owner removes `needs-*` and takes the task into work.
+1. **Issue and product decision.** The author files an issue using the `feature`, `bug` or `question`
+   template. Machine: `issue-triage` checks Given/When/Then, active reglament references and approved
+   `D-NN` references; it labels a feature `needs-owner-decision` if no approved product basis is
+   supplied and drafts clarifying questions (the answer must match a JSON schema). Human: the author
+   answers, the owner removes `needs-*` and takes the task into work.
 2. **Specification.** The developer with an agent writes `openspec/changes/<id>/` — proposal, tasks
    and a spec delta. Machine: `openspec validate --strict`, `check_refs`. The reviewer approves it
    in the PR.
@@ -86,3 +87,5 @@ the reviewer asks for a fix; if it is wrong, the reviewer says so in the thread.
 4. Before the PR — the commands from `AGENTS.md`; if the agent made the same mistake twice, add a
    rule to `AGENTS.md` in the same PR.
 5. In the PR, answer every AI review remark: «fixed», or «wrong, because…».
+
+

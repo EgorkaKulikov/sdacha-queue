@@ -33,6 +33,8 @@ SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
+OWNER_DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
+PRODUCT_PRD = ROOT / "docs" / "product" / "PRD.md"
 
 
 def contract_version() -> str:
@@ -70,6 +72,20 @@ def resources() -> list[dict]:
         "description": "api/openapi.yaml — the single source of the request and response shape",
         "mimeType": "application/yaml",
     })
+    out.extend([
+        {
+            "uri": "product://owner-decisions",
+            "name": "Approved product owner decisions",
+            "description": "docs/product/owner-decisions.md — authoritative D-NN decisions",
+            "mimeType": "text/markdown",
+        },
+        {
+            "uri": "product://prd",
+            "name": "Product requirements and open questions",
+            "description": "docs/product/PRD.md — product scope and unresolved questions",
+            "mimeType": "text/markdown",
+        },
+    ])
     if AGENTS.exists():
         out.append({
             "uri": "agents://AGENTS.md",
@@ -101,6 +117,10 @@ def read_resource(uri: str) -> tuple[str, str]:
         return p.read_text(encoding="utf-8"), "text/markdown"
     if uri == "contract://openapi":
         return CONTRACT.read_text(encoding="utf-8"), "application/yaml"
+    if uri == "product://owner-decisions":
+        return OWNER_DECISIONS.read_text(encoding="utf-8"), "text/markdown"
+    if uri == "product://prd":
+        return PRODUCT_PRD.read_text(encoding="utf-8"), "text/markdown"
     if uri == "agents://AGENTS.md" and AGENTS.exists():
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
@@ -124,8 +144,8 @@ TOOLS = [
     },
     {
         "name": "task_context",
-        "description": "The reglament clauses an issue text references: quoted ones only, "
-                       "not the whole reglament.",
+        "description": "The active reglament clauses and approved D-NN decisions an issue references. "
+                       "If none is cited, report that no authoritative basis was supplied.",
         "inputSchema": {
             "type": "object",
             "properties": {"issue_text": {"type": "string", "description": "The whole issue text"}},
@@ -158,9 +178,17 @@ def call_tool(name: str, args: dict) -> str:
 
         text = str(args.get("issue_text", ""))
         points = ai_context.cited_points(text)
-        if not points:
-            return "The text has no §N.M or D-NN references: name a reglament clause."
-        return ai_context.reg_excerpt(points)
+        decisions = ai_context.cited_decisions(text)
+        if not points and not decisions:
+            return ("No §N.M or D-NN source is cited. This does not establish a product rule: inspect "
+                    "product://owner-decisions and product://prd, and ask the owner if no approved source "
+                    "settles the behaviour.")
+        excerpts = []
+        if points:
+            excerpts.append(ai_context.reg_excerpt(points))
+        if decisions:
+            excerpts.append(ai_context.decision_excerpt(decisions))
+        return "\n\n".join(excerpts)
 
     if name == "check_refs":
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "check_refs.py")],
