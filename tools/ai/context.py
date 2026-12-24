@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text  # noqa: E402
 
+DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
+
 SECTION_RE = re.compile(r"§\s?(\d+)(?:\.(\d+))?")
 
 
@@ -91,6 +93,7 @@ def review(base: str, head: str, checks: str | None) -> str:
     parts = [
         "# PR review context",
         block("Repository rules (AGENTS.md)", (ROOT / "AGENTS.md").read_text(encoding="utf-8"), "md"),
+        block("Owner decisions and open questions", DECISIONS.read_text(encoding="utf-8"), "md") if DECISIONS.exists() else "",
         block("Commits", log or "(none)"),
         block("Changed files", "\n".join(files) or "(none)"),
     ]

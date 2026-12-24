@@ -137,3 +137,19 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. Pending scenario: temporary window booking closure (not implemented)
+
+The homework scenario asks for a window-level state «Booking closed» with a reason and reopen. It is
+**not** the same as `Window.status = cancelled` or the slot-level `bookable = false` «Booking
+closed» (< 2 h). The API model, reopen rules and the treatment of existing bookings are not decided
+(see `openspec/changes/temporary-window-booking-close/` and
+`docs/product/owner-decisions.md` → Open questions). This section is a design intent only, not a
+contract row.
+
+- `Window` closed for booking with a reason — `window--booking-closed` variant; caption “Booking
+  closed”; the reason shown below the header; no slot grid; distinct from `cancelled`.
+- `Window.status = cancelled` remains terminal; `WindowHeader.cancelled` stays unchanged.
+- Slots of a booking-closed window — `closed`/`locked`, “Booking closed”; the reason comes from the
+  window header; no booking action; distinct from a taken slot and from “less than 2 h to the start”.
+- Reopen — restores `WindowHeader.open` and normal `bookable` flags; not in the contract yet.
