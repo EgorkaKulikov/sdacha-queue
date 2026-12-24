@@ -92,6 +92,8 @@ def main() -> int:
              "Checked: " + ", ".join(f"`{c}`" for c in checked), ""]
     lines += [f"- ❌ {e}" for e in errors] or ["- ✅ No discrepancies found."]
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print("\n".join(lines))
     return 1 if errors else 0
 
