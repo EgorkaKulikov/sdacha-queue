@@ -57,3 +57,11 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+## Open owner questions (not decisions)
+
+- **U-01. Temporary closure of booking for a window.** The owner has not specified the
+  close/reopen roles, whether the close reason is mandatory, whether existing bookings remain
+  active, or the exact reopen boundary and later rebooking rule. These answers must become D-NN
+  decisions or an approved active-reglament clause before implementation; they must not be inferred
+  by an agent.

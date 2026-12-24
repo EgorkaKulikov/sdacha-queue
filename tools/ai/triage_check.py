@@ -11,6 +11,8 @@ Rules:
 * a feature references a reglament clause (§N.M) or explicitly says «requires a reglament change»;
 * §N.M references are checked against the edition in force;
 * a bug must have Steps and Expected / Actual sections.
+* a feature that changes window booking availability must cite an owner decision or an approved
+  reglament-change request; it must not be taken as ready for implementation.
 """
 from __future__ import annotations
 
@@ -71,6 +73,20 @@ def main() -> None:
             notes.append("No reference to a reglament clause and no «requires a reglament change» mark.")
         if proposes_change:
             add.add("needs-reglament-change")
+        availability_change = bool(re.search(
+            r"\b(close|closure|temporarily|reopen|opening)\b.{0,120}\b(window|booking|recording)\b"
+            r"|\b(window|booking|recording)\b.{0,120}\b(close|closure|temporarily|reopen)\b",
+            body,
+            re.IGNORECASE | re.S,
+        ))
+        owner = re.search(r"Owner decision\s*/\s*reglament change\s*\n(?:[^#]*?)(D-\d+|requires a reglament change)",
+                          body, re.IGNORECASE)
+        if availability_change and not owner:
+            notes.append(
+                "This feature changes window booking availability. It needs an approved D-NN owner "
+                "decision or an explicit «requires a reglament change» request."
+            )
+            add.add("needs-owner-decision")
     elif kind == "bug":
         add.add("bug")
         for section in ("Steps", "Expected", "Actual"):

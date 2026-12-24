@@ -40,6 +40,34 @@ def test_check_refs__repository_is_clean():
     assert "trace errors 0" in proc.stdout
 
 
+def test_issue_triage__window_booking_close_needs_owner_decision(tmp_path):
+    issue = tmp_path / "issue.json"
+    out = tmp_path / "triage.json"
+    issue.write_text(
+        json.dumps(
+            {
+                "title": "[feature] Temporarily close window booking",
+                "labels": [{"name": "enhancement"}],
+                "body": (
+                    "### User story\nA teacher wants to temporarily close booking for a window.\n\n"
+                    "### Reglament basis\nrequires a reglament change\n\n"
+                    "### Acceptance criteria\n"
+                    "Given a window\n"
+                    "When the teacher closes booking\n"
+                    "Then students cannot book\n\n"
+                    "### Owner decision / reglament change\nTBD\n"
+                ),
+            }
+        ),
+        encoding="utf-8",
+    )
+    proc = run(str(ROOT / "tools" / "ai" / "triage_check.py"), str(issue), "--out", str(out))
+    assert proc.returncode == 0
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert "needs-owner-decision" in result["add_labels"]
+    assert "ready-for-review" not in result["add_labels"]
+
+
 def test_docs_check__repository_is_clean(tmp_path):
     out = tmp_path / "docs_check.md"
     proc = run(str(ROOT / "tools" / "ai" / "docs_check.py"), "--out", str(out))

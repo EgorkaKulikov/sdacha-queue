@@ -22,6 +22,9 @@ checks:
 - The change spec in `openspec/changes/<id>/`: proposal, spec delta, tasks.
 - If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
   not allowed.
+- If the change temporarily closes booking for a window, require a separate owner decision or
+  approved reglament clause. The window must remain distinct from cancellation and existing bookings
+  must not be cancelled or moved unless the approved rule says so.
 
 ## Change
 

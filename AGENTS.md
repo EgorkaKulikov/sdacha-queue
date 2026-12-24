@@ -57,6 +57,10 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   regenerate them.
 - A task that changes a booking, cancellation or attendance rule: read `.skills/rule-change/SKILL.md`
   first.
+- A task that temporarily closes booking for a window: stop at the unapproved state. It needs an
+  approved owner decision or active-reglament clause plus an OpenSpec change, contract fields/state,
+  design rows and tests. Do not reuse window cancellation or invent reopen, reason or existing-booking
+  rules.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
 - Everything in the repository is in English: code, identifiers, docs, UI copy, `message`

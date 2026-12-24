@@ -41,6 +41,14 @@ body:
       label: Expected in the contract
       description: Which operations, fields and error codes will appear or change. This is not a decision, but what the work will be checked against.
   - type: textarea
+    id: owner
+    attributes:
+      label: Owner decision / reglament change
+      description: Cite the approved D-NN decision, or write «requires a reglament change» with the exact proposed clause text. «TBD» is not an approved basis.
+      placeholder: "D-22 — or — requires a reglament change: «2.6. …»"
+    validations:
+      required: true
+  - type: textarea
     id: out
     attributes:
       label: Out of scope

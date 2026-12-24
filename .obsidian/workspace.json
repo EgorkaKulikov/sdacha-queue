@@ -1,0 +1,232 @@
+{
+  "main": {
+    "id": "05b22113426daa5e",
+    "type": "split",
+    "children": [
+      {
+        "id": "766066d6df43a6d9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f519bbd62bd36ee1",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "acf4946ff63b1f09",
+    "type": "split",
+    "children": [
+      {
+        "id": "65a3dde27465a60e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ca13e2e693afa699",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "ed0d35c2c91f5808",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "9d54e9075b5e68ce",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "ad735742b9a0d814",
+    "type": "split",
+    "children": [
+      {
+        "id": "7105f238bd0406af",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "04706502e5a9df32",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "ba07452f07118a39",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "71cebef2355e8408",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "ca6cf97f52ac5311",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "731a3ecab42414bd",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "f519bbd62bd36ee1",
+  "lastOpenFiles": [
+    "ОТЧЁТ.md",
+    "frontend/node_modules/@babel/parser/typings/babel-parser.d.ts",
+    "frontend/node_modules/@babel/parser/typings",
+    "frontend/node_modules/@babel/parser/package.json",
+    "frontend/node_modules/playwright-core/lib/vite/traceViewer/manifest.webmanifest",
+    "frontend/node_modules/playwright-core/lib/webp_codec.wasm",
+    "frontend/node_modules/playwright-core/ThirdPartyNotices.txt",
+    "frontend/node_modules/playwright-core/lib/vite/traceViewer/codicon.DCmgc-ay.ttf",
+    "frontend/node_modules/playwright-core/lib/vite/recorder/assets/codicon-DCmgc-ay.ttf",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/assets/codicon-DCmgc-ay.ttf",
+    "frontend/node_modules/@babel/core/src/config/files/index.ts",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/assets/safari-na3_-uQk.svg",
+    "frontend/node_modules/playwright-core/lib/vite/traceViewer/playwright-logo.svg",
+    "frontend/node_modules/playwright-core/lib/vite/recorder/playwright-logo.svg",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/playwright-logo.svg",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-nightly-Cp5nfeDT.svg",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-beta-k3eOH_eK.svg",
+    "frontend/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-1bWoP6pv.svg",
+    "frontend/node_modules/playwright-core/lib/tools/dashboard/appIcon.png",
+    "frontend/node_modules/playwright-core/README.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/vue.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/typing.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/react.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/migration.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/gallery-spec.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/video-recording.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/tracing.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/test-generation.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/storage-state.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/session-management.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/running-code.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/request-mocking.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/pr-attachments.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/playwright-tests.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/element-attributes.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/SKILL.md",
+    "frontend/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md",
+    "frontend/node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys/README.md",
+    "frontend/node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/README.md",
+    "frontend/node_modules/@redocly/openapi-core/node_modules/balanced-match/README.md",
+    "frontend/node_modules/@redocly/openapi-core/node_modules/balanced-match/LICENSE.md",
+    "frontend/node_modules/@redocly/ajv/node_modules/json-schema-traverse/README.md",
+    "frontend/node_modules/@redocly/openapi-core/node_modules/minimatch/README.md",
+    "frontend/node_modules/playwright-core/lib/server/chromium/appIcon.png"
+  ]
+}
