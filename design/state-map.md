@@ -23,6 +23,23 @@ MSK time; the API uses UTC. `{…}` — a value substituted from the data.
 - after `409 SLOT_TAKEN` on this slot — `lost` (taken and a red outline), “Just taken”;
   re-read the window and drop the selection.
 
+### Window review
+
+Design gap for temporary booking closure. These are review cases for a future change.
+No current API row identifies this state. Compare `screens/student.html` and
+`screens/teacher-day.html` with the same two windows A and B.
+
+| Case | What the reviewer should verify |
+| --- | --- |
+| Teacher closes A with a reason | The action targets A by window ID. The teacher can still find A to reopen it. B is unchanged. |
+| Student reloads A, even with no bookings | A remains visible with a distinct window label and the teacher's reason in text. No slot in A can be booked. The reason must be available independently of any booking. |
+| Ordinary restrictions in an open window | A taken slot, a late slot or a student at the no-show limit cannot imply window closure, even if every slot is unavailable. Compare with the cancelled header separately. |
+| A closes after selection | Check the refusal banner, refreshed window and disabled submission. A closure must not be presented as a lost race for a taken slot. |
+| Teacher reopens A | The closure label and reason disappear. Check one eligible slot and one still blocked by the server. |
+
+Before adding rows to §§1, 3 and 4, identify the response data for each screen and the approved
+refusal order. The existing `closed` slot variant and its two-hour legend cannot explain a window state.
+
 ## 2. My bookings (`GET /api/bookings/my` → `Booking`)
 
 - `status = active`, `cancellable = true` — `active`, text “You can cancel on your own until
