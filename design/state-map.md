@@ -137,3 +137,8 @@ bookings.”; the day schedule — “Could not load the day schedule.”.
 
 Empty states: for a student — “No windows this week. A teacher publishes windows in advance — check
 back later”; in the day schedule — “No windows on this day”.
+
+## 7. Open gap: teacher booking pause (not in contract)
+
+The scenario "temporarily close booking for one window with a reason, window not cancelled" is not represented in the current contract (`Window.status` is only `open|cancelled`, §2.5 is cancellation) or in rows above. Before implementation, record an owner decision (D-NN/open question) and update spec, contract, and this state map together so the new state is visibly distinct from cancelled window, `TOO_LATE`/`NO_SHOW_LIMIT` closed slots, and taken slots, and shows the reason.
+

@@ -19,6 +19,8 @@
 - [ ] `npx -y @redocly/cli@2.85.0 lint api/openapi.yaml`
 - [ ] `cd backend && uv run pytest -q` — <!-- the test count; which ones are new; was there a red run before the implementation -->
 - [ ] A mutation or a manual boundary check: <!-- what was broken and what went red -->
+- [ ] For any new/changed UI state, `design/state-map.md` is updated (text, reason, action)
+- [ ] Any unresolved product rule is documented as D-NN/open question, not guessed in spec/code
 
 ## Not done / risks
 

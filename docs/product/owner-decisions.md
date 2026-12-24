@@ -57,3 +57,16 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+## Open questions (not decided)
+
+- **OQ-01. Temporary stop of booking for a window (homework audit case).** Requested effect: a
+  teacher turns booking off for one selected window and gives a reason; the window remains scheduled
+  (not cancelled); students still see the window but get a separate "booking closed" status with that
+  reason and cannot reserve slots; when booking is turned on again, normal rules apply. Owner still
+  needs to decide: legal basis (§ / new REG-QUEUE edition / D-NN), allowed actors for off/on, whether
+  teacher-side booking of a student is still allowed, impact on existing bookings and attendance,
+  which window lifecycle states permit this action (cancelled/started/finished/repeated), reason
+  policy (mandatory/size/editing/who sees it after resume), contract/API shape and refusal code,
+  priority when multiple refusal reasons match, and the expected outcome if a booking request arrives
+  at the same moment as the off/on action. Until then, no assumption in spec/contract/code.

@@ -59,6 +59,8 @@ pick one yourself — stop and describe the discrepancy in the issue or PR.
   first.
 - Only the server owns time: UTC, no rounding. The UI does not compute bookability or cancellability
   — it reads `Slot.bookable` and `Booking.cancellable` from the response.
+- Keep "teacher paused booking" separate from "window cancelled" (§2.5). Pausing blocks new bookings but does not convert the window into a cancelled window; reflect that difference in specs, contract, state map, and UI.
+- Where product behavior is unsettled, avoid assumptions. Write down an open question / pending D-NN in `docs/product/owner-decisions.md` and connect the change to it.
 - Everything in the repository is in English: code, identifiers, docs, UI copy, `message`
   strings, reglament, specs, product docs. Example data is English too (names, assignments).
 - Do not add out-of-MVP features (waitlist, notifications, grades, auth) — see `docs/product/PRD.md`
