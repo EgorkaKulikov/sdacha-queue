@@ -4,10 +4,10 @@ name: docs-drift
 # The deterministic part fails the job; the AI part only adds semantic discrepancies to the summary.
 on:
   pull_request:
-    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
+    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**", ".github/workflows/docs-drift.yml"]
   push:
     branches: [main]
-    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**"]
+    paths: ["README.md", "docs/**", "api/openapi.yaml", "backend/README.md", "frontend/README.md", "tools/ai/**", ".github/workflows/docs-drift.yml"]
   schedule:
     - cron: "0 6 * * 1"   # once a week: documentation goes stale even without a PR
   workflow_dispatch:

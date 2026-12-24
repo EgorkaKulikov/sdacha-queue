@@ -158,9 +158,15 @@ def call_tool(name: str, args: dict) -> str:
 
         text = str(args.get("issue_text", ""))
         points = ai_context.cited_points(text)
-        if not points:
-            return "The text has no §N.M or D-NN references: name a reglament clause."
-        return ai_context.reg_excerpt(points)
+        decisions = ai_context.cited_decisions(text)
+        if not points and not decisions:
+            return "The text has no §N.M or D-NN references: name a reglament clause or an owner decision."
+        parts = []
+        if points:
+            parts.append(ai_context.reg_excerpt(points))
+        if decisions:
+            parts.append(ai_context.owner_decision_excerpt(decisions))
+        return "\n".join(parts)
 
     if name == "check_refs":
         proc = subprocess.run([sys.executable, str(ROOT / "tools" / "check_refs.py")],

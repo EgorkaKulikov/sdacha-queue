@@ -108,6 +108,28 @@ def test_context__reg_points_include_conditions_until_next_clause_or_section():
     assert "## §2." not in points["1.2"]
 
 
+def test_context__extracts_owner_decisions_and_preserves_reglament_references():
+    text = "The rule is in §3.4 and §4.1–4.2, owner decision D-21; related decision D-20."
+    assert ai_context.cited_points(text) == ["3.4", "4.1"]
+    assert ai_context.cited_decisions(text) == ["D-20", "D-21"]
+
+
+def test_context__loads_only_referenced_owner_decisions():
+    excerpt = ai_context.owner_decision_excerpt(["D-20", "D-21"])
+    assert "## Owner decisions — referenced decisions only" in excerpt
+    assert "D-20. Can an assistant cancel a booking after marking a no-show?" in excerpt
+    assert "D-21. Can a teacher book a student onto a slot that has already started?" in excerpt
+    assert "D-19." not in excerpt
+
+
+def test_context__triage_transfers_referenced_owner_decision(tmp_path):
+    issue = tmp_path / "issue.md"
+    issue.write_text("The change follows D-21 and §3.4.", encoding="utf-8")
+    transferred = ai_context.triage(str(issue))
+    assert "D-21. Can a teacher book a student onto a slot" in transferred
+    assert "1.2. Time" not in transferred
+
+
 def test_render_review__findings_are_sequential_blocks_not_a_table():
     rendered = llm_step.render_review(
         {
@@ -185,6 +207,24 @@ def test_mcp__draft_reglament_and_foreign_protocol_version_are_rejected():
     assert "'" not in bad_uri["error"]["message"]  # KeyError text without quotes
     bad_version = server.handle({"jsonrpc": "1.0", "id": 4, "method": "ping"})
     assert bad_version["error"]["code"] == -32600
+
+
+def test_mcp__task_context_includes_owner_decisions():
+    server = _mcp_server()
+    answer = server.handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+                "name": "task_context",
+                "arguments": {"issue_text": "Booking rule D-21 and §3.4"},
+            },
+        }
+    )
+    text = answer["result"]["content"][0]["text"]
+    assert "3.4." in text
+    assert "D-21. Can a teacher book a student onto a slot" in text
 
 
 def test_mcp__server_survives_an_array_instead_of_an_object():
