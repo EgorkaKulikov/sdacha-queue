@@ -33,6 +33,7 @@ SPECS_DIR = ROOT / "openspec" / "specs"
 CONTRACT = ROOT / "api" / "openapi.yaml"
 AGENTS = ROOT / "AGENTS.md"
 SKILL = ROOT / ".skills" / "rule-change" / "SKILL.md"
+DECISIONS = ROOT / "docs/product" / "owner-decisions.md"
 
 
 def contract_version() -> str:
@@ -84,6 +85,13 @@ def resources() -> list[dict]:
             "description": "How to change a booking or cancellation rule: input, what to change, checks",
             "mimeType": "text/markdown",
         })
+    if DECISIONS.exists():
+        out.append({
+            "uri": "decisions://owner-decisions",
+            "name": "Owner decisions and open questions",
+            "description": "D-01..D-NN owner decisions and open questions that are not decisions yet",
+            "mimeType": "text/markdown",
+        })
     return out
 
 
@@ -105,6 +113,8 @@ def read_resource(uri: str) -> tuple[str, str]:
         return AGENTS.read_text(encoding="utf-8"), "text/markdown"
     if uri == "skill://rule-change" and SKILL.exists():
         return SKILL.read_text(encoding="utf-8"), "text/markdown"
+    if uri == "decisions://owner-decisions" and DECISIONS.exists():
+        return DECISIONS.read_text(encoding="utf-8"), "text/markdown"
     raise KeyError(f"unknown resource: {uri}")
 
 

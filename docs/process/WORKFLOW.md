@@ -44,8 +44,17 @@ on its own.
    `release` — a changelog from commits and an AI draft of the notes. **The owner edits and
    publishes.**
 
-## Rules for AI steps
+### Owner decision / unresolved questions
 
+If the reglament in force (`docs/reglament/`, the edition with `status: active`) or an existing owner
+decision (`docs/product/owner-decisions.md`, D-NN) does not answer a substantial question, do not
+invent an answer. Record the question, why it matters and what is explicitly not decided in the
+change proposal as `UNRESOLVED: <question> — owner decision pending`, and ask the owner. A task with
+an unresolved substantial question is not ready for implementation; its PR must list it under
+"Owner decision / unresolved questions". A new D-NN is written by the owner (or the owner's proxy
+with the author's approval) and changes the reglament, the specs and the contract together.
+
+## Rules for AI steps
 1. **Context follows the task, not the whole repository.** `tools/ai/context.py` assembles the
    diff, `AGENTS.md`, the affected specs and only the quoted reglament clauses for a review.
 2. **The answer is data that must match a schema.** `tools/ai/llm_step.py` validates the answer

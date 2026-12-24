@@ -57,3 +57,24 @@ the course author.
   (`startsAt ≤ serverNow`) is not booked by anyone, a teacher included: `409 TOO_LATE`. A slot that
   has not started is booked by a teacher at any lead time — the 2-hour threshold (§3.4) applies to
   self-booking only.
+
+## Open questions (not decisions)
+
+These are **not** product decisions. They are recorded because the reglament in force and D-01–D-21
+do not answer them. The owner must decide before implementation; a developer must not substitute a
+guess.
+
+- **OQ-1. Temporary closure of a window's bookings.** When a window is temporarily closed for
+  booking, what happens to its active bookings: keep them, cancel them, or hide them? If cancelled,
+  with what reason, and does it count as a no-show?
+- **OQ-2. Who may reopen, and how.** Who may reopen a temporarily closed window (teacher only, host,
+  assistant), and is reopening manual or scheduled? What if slots have started or the booking
+  deadline has passed?
+- **OQ-3. API/UI representation.** How should the state be represented: a window-level flag/field
+  with a reason, a new window status, or a slot-level block reason? Which code identifies it
+  distinctly from `WINDOW_CANCELLED`, `SLOT_TAKEN` and other `blockReason` values?
+- **OQ-4. Visibility.** Who else must see the closed state and reason (host, teacher, assistant), and
+  does the day schedule show it per window/slot?
+- **OQ-5. Effect on active bookings.** Does the closure affect bookings that are already active
+  beyond blocking new bookings (submission, attendance, no-show)? If existing bookings remain, do
+  normal attendance/no-show rules apply?

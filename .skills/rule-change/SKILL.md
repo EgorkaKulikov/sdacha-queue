@@ -23,6 +23,20 @@ checks:
 - If the clause is not in the reglament — stop and ask the owner. Interpreting the rule yourself is
   not allowed.
 
+## New window-level state or operation (not a booking cancellation)
+
+Temporary closure of a window's bookings, a separate «Booking closed» state with a reason, and
+reopen are **not** a window cancellation (REG-QUEUE-2 §2.5) and not a booking cancellation (§4).
+Do not model them as `Window.status = cancelled`, `WINDOW_CANCELLED`, or as a booking cancellation.
+
+If the reglament has no clause and there is no D-NN, record the substantial questions as
+`UNRESOLVED: ...` in the change proposal and stop to ask the owner. Do not choose the API model,
+the treatment of existing bookings, or the reopen rules yourself.
+
+After the owner decision, add a spec delta for the state, reason, reopen and distinctness; add a
+contract change only if the decision needs a new field/operation/code; then implement with reopen
+and normal booking rules explicit.
+
 ## Change
 
 - `backend/app/rules.py` — pure rule functions, no database and no clock;
@@ -59,5 +73,6 @@ checks:
 - Edit a test expectation to get a green run.
 - Change the reglament to fit the code.
 - Interpret a disputable rule yourself: stop and ask the owner.
+- Guess a product decision or reuse cancellation for a reversible closure.
 - Hand-edit generated files.
 - Say «done» until every command in `checks` has passed.

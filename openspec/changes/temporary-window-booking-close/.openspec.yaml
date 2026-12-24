@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-24
+goal: Record the temporary-window-booking-close scenario and unresolved product questions; no spec delta yet.
+skip_specs: true
