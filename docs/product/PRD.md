@@ -130,3 +130,8 @@ authorisation (D-12), multiple courses, delayed opening of booking.
    D-21: the threshold does not apply, but nobody books a slot that has started (`TOO_LATE`).
 5. ~~Does an active booking whose slot has already started block a new booking for the assignment?~~
    Closed by decision D-19: it does not.
+6. Should a teacher be able to temporarily close booking for a window without cancelling it? If so,
+  what happens to existing active bookings and attendance, who can close and reopen it, whether
+  teacher-created bookings are blocked, and how long the reason is visible? REG-QUEUE-2 §2.4–2.5
+  defines publication and cancellation, but not temporary closure. Do not specify or implement
+  this behavior until the owner records an approved reglament clause or decision.
