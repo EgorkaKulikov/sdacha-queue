@@ -130,3 +130,8 @@ authorisation (D-12), multiple courses, delayed opening of booking.
    D-21: the threshold does not apply, but nobody books a slot that has started (`TOO_LATE`).
 5. ~~Does an active booking whose slot has already started block a new booking for the assignment?~~
    Closed by decision D-19: it does not.
+6. **Unresolved — temporary closing of booking for a window.** The owner has not decided whether
+   a close/reopen is governed by a separate window state, whether the close reason is mandatory,
+   whether existing bookings stay active, and which role may reopen the window. This scenario is
+   not part of the MVP requirements until those answers become an approved owner decision or a
+   change to the active reglament.

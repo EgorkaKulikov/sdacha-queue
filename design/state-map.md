@@ -8,6 +8,12 @@ reason to improvise.
 Refusal texts reference clauses of [REG-QUEUE-2](../docs/reglament/REG-QUEUE-2.md). The screen shows
 MSK time; the API uses UTC. `{…}` — a value substituted from the data.
 
+> **Workflow guard for an unresolved scenario:** temporary closure of booking is not cancellation
+> and must not reuse the `cancelled` row or an existing refusal code. There is no approved contract
+> or owner decision for this state yet. Before implementation, an approved product decision must
+> define the API fields, reason, existing-booking behavior and reopen semantics; only then add a
+> separate slot/window row to this map.
+
 ## 1. Slots (`GET /api/windows` → `Window.slots[]`)
 
 - `Window.status = cancelled` — the whole `WindowHeader` in the `cancelled` variant, no grid is shown;

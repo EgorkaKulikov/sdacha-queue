@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from tools.reglament import active_text, points  # noqa: E402
 
 SPECS = sorted((ROOT / "openspec" / "specs").glob("*/spec.md"))
+CHANGE_SPECS = sorted((ROOT / "openspec" / "changes").glob("**/specs/*/spec.md"))
 CONTRACT = ROOT / "api" / "openapi.yaml"
 PRD = ROOT / "docs" / "product" / "PRD.md"
 DECISIONS = ROOT / "docs" / "product" / "owner-decisions.md"
@@ -57,7 +58,7 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)}: §{ref} is not in {reg_id}")
 
     spec_codes: set[str] = set()
-    for spec in SPECS:
+    for spec in [*SPECS, *CHANGE_SPECS]:
         text = spec.read_text(encoding="utf-8")
         spec_codes |= set(re.findall(r"`\d{3} ([A-Z_]+)`", text))
         for block in re.split(r"^### Requirement: ", text, flags=re.M)[1:]:

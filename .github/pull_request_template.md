@@ -24,4 +24,11 @@
 
 <!-- What is left for the next PR, what touches other parts (frontend, documentation). -->
 
+## Booking availability changes
+
+- [ ] The owner decision / active-reglament basis is approved (D-NN or §N.M).
+- [ ] Existing-window bookings and reopen behavior are explicitly covered.
+- [ ] A cancellation state, a close state and ordinary block reasons have separate contract/design
+  rows.
+
 <!-- Rules: AGENTS.md. One PR — one change; a defect fix and a new feature go in separate PRs. -->
