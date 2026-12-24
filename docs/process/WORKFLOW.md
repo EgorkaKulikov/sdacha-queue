@@ -47,7 +47,8 @@ on its own.
 ## Rules for AI steps
 
 1. **Context follows the task, not the whole repository.** `tools/ai/context.py` assembles the
-   diff, `AGENTS.md`, the affected specs and only the quoted reglament clauses for a review.
+   diff, `AGENTS.md`, the affected specs, only the quoted reglament clauses and the referenced
+   owner decisions for a review.
 2. **The answer is data that must match a schema.** `tools/ai/llm_step.py` validates the answer
    against `tools/ai/schemas/*.json`. An invalid answer is rejected and not published. A review
    point without a verbatim quote is dropped.
